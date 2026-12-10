@@ -4,172 +4,236 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DCC Markup & Commission Calculator</title>
+<meta name="description" content="Model dynamic currency conversion (DCC): shopper cost, markup split between merchant, payments team and DCC provider, monthly revenue and markup sensitivity, with live reference rates.">
 <style>
-:root{--bg:#faf9f5;--panel:#fff;--ink:#1f1e1d;--muted:#6b6862;--line:#e6e3da;--accent:#2f6fb5;--accent-soft:#e8f0fa;--good:#2e7d4f;--bad:#b3392b;--warn:#a86a12;--c1:#2f6fb5;--c2:#d9822b;--c3:#3c9a6b;--radius:10px}
-@media (prefers-color-scheme: dark){:root{--bg:#1c1b19;--panel:#262522;--ink:#ecebe6;--muted:#a8a59c;--line:#3a3935;--accent:#6aa3e0;--accent-soft:#22324a;--good:#5cbf86;--bad:#e57063;--warn:#e0a54a;--c1:#6aa3e0;--c2:#e9a25a;--c3:#5cbf86}}
+:root{--bg:#f7f6f2;--panel:#fff;--ink:#1d1c1a;--muted:#6b6862;--line:#e5e2d9;--soft:#faf9f5;--accent:#1f5fa8;--accent-soft:#e9f1fb;--good:#2b7a4b;--bad:#b33a2c;--warn:#9a630f;--c1:#1f5fa8;--c2:#d9822b;--c3:#3c9a6b;--c4:#8a5cc2;--radius:12px;--shadow:0 1px 2px rgba(0,0,0,.04)}
+@media (prefers-color-scheme: dark){:root{--bg:#191816;--panel:#23221f;--ink:#ecebe6;--muted:#a8a59c;--line:#37352f;--soft:#1e1d1a;--accent:#6aa3e0;--accent-soft:#1f2c3e;--good:#5cbf86;--bad:#e57063;--warn:#e0a54a;--c1:#6aa3e0;--c2:#e9a25a;--c3:#5cbf86;--c4:#b48be6}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 48px}
-h1{font:400 30px/1.2 Georgia,"Times New Roman",serif;margin:0 0 6px}
-.lede{color:var(--muted);margin:0 0 22px;max-width:62em}
-.grid{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:20px;align-items:start}
-@media (max-width:860px){.grid{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-.card h2{font-size:16px;margin:0 0 4px}
-.card .hint{font-size:12.5px;color:var(--muted);margin:0 0 12px}
-fieldset{border:0;padding:0;margin:0 0 18px}
-legend{font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.row.one{grid-template-columns:1fr}
-label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
-input,select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
-input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 56px}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px}
+h1{font:400 32px/1.15 Georgia,"Times New Roman",serif;margin:0 0 6px}
+.lede{color:var(--muted);margin:0;max-width:60em}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.grid{display:grid;grid-template-columns:minmax(280px,350px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-width:0}
+.inputs{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+@media (max-width:900px){.inputs{position:static;max-height:none}}
+.card h2{font-size:17px;margin:0 0 4px}
+.hint{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}
+legend{font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:8px;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.row.one{grid-template-columns:minmax(0,1fr)}
+.row.cur{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
+input,select{font:inherit;font-size:14px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 input[readonly]{background:transparent;color:var(--muted)}
-.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.btn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.sub{font-size:11.5px;color:var(--muted);margin-top:2px;min-height:1em}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.btn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);border-radius:8px;padding:8px 14px}
-.warn{color:var(--warn);font-size:12.5px;margin:-4px 0 8px;min-height:1em}
-.out{display:flex;flex-direction:column;gap:20px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
-.kpi .v{font:400 26px/1.15 Georgia,serif;font-variant-numeric:tabular-nums}
-.kpi .l{font-size:12.5px;color:var(--muted);margin-top:4px}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.square{border-radius:8px}
+.btn.icon{border-radius:8px;padding:8px 10px;margin-bottom:1px}
+.ratebox{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+.ratebox .row{margin-bottom:8px}
+.rateline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rateline label{flex-direction:row;align-items:center;gap:6px}
+.rateline input[type=checkbox]{width:auto}
+#rateMsg{font-size:12px;color:var(--muted);margin:8px 0 0}
+#rateMsg.err{color:var(--bad)}
+.warn{color:var(--warn);font-size:12.5px;margin:0 0 8px;min-height:1em}
+.out{display:flex;flex-direction:column;gap:18px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;min-width:0}
+.kpi .v{font:400 25px/1.15 Georgia,serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.kpi .l{font-size:12.5px;color:var(--muted);margin-top:6px}
 .verdict{font-weight:600}
-.verdict.good{color:var(--good)}.verdict.bad{color:var(--bad)}.verdict.eq{color:var(--warn)}
+.good{color:var(--good)}.bad{color:var(--bad)}.eq{color:var(--warn)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
-th{font-size:12.5px;color:var(--muted);font-weight:600}
+@media (max-width:1200px){table{font-size:12.5px}th,td{padding:6px 6px}.wrap{padding:22px 14px 48px}.grid{gap:14px}}
+th{white-space:normal}
+@media (max-width:1200px){#splitTbl th:nth-child(3),#splitTbl td:nth-child(3),#splitTbl th:nth-child(4),#splitTbl td:nth-child(4),#sensTbl th:nth-child(5),#sensTbl td:nth-child(5){display:none}}
+@media (max-width:520px){.choice .big{font-size:17px}.kpi .v{font-size:21px}h1{font-size:26px}.receipt{white-space:pre;overflow-x:auto;overflow-wrap:normal}}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tablewrap{overflow-x:auto}
-.bar{display:flex;height:16px;border-radius:999px;overflow:hidden;margin:6px 0 10px;background:var(--line)}
+tr.tot td{background:var(--accent-soft);font-weight:600}
+tr.cur td{background:var(--accent-soft);font-weight:600}
+.bar{display:flex;height:16px;border-radius:999px;overflow:hidden;margin:8px 0 10px;background:var(--line)}
 .bar span{display:block;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.screen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-.choice{border:1.5px solid var(--line);border-radius:10px;padding:12px;text-align:center;background:var(--bg)}
-.choice .big{font:600 20px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:6px}
+.choice{border:1.5px solid var(--line);border-radius:10px;padding:12px;text-align:center;background:var(--soft);min-width:0}
+.choice .big{font:600 21px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .choice .small{font-size:12px;color:var(--muted);margin-top:4px}
-.receipt{font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:12px;margin-top:12px;white-space:pre-wrap}
-tr.cur td{background:var(--accent-soft);font-weight:600}
-.ratebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 6px}
-.ratebar label{flex-direction:row;align-items:center;gap:6px;font-size:12.5px}
-.ratebar input[type=checkbox]{width:auto}
-#rateMsg{font-size:12px;color:var(--muted);margin:0 0 12px;min-height:1em}
-#rateMsg.err{color:var(--bad)}
-.foot{font-size:12px;color:var(--muted);margin-top:24px;line-height:1.5}
-.copyrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#copyMsg{font-size:12.5px;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:14px}
+@media (max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}}
+.receipt{font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border:1px dashed var(--line);border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{font:11.5px system-ui,sans-serif;fill:var(--muted)}
+.foot{font-size:12px;color:var(--muted);margin-top:26px;line-height:1.55}
+.foot details summary{cursor:pointer;color:var(--ink)}
+.dialog{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.dialog[hidden]{display:none}
+.dialog .box{background:var(--panel);border-radius:12px;padding:18px;max-width:560px;width:100%;border:1px solid var(--line)}
+.dialog textarea{width:100%;min-height:90px;font:12.5px ui-monospace,Menlo,monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:30}
+.toast[hidden]{display:none}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--soft:#fff}
+  body{font-size:12px}
+  .wrap{max-width:none;padding:0}
+  .actions,.presets,.rateline,.noprint{display:none!important}
+  .grid{grid-template-columns:1fr}
+  .inputs{position:static;max-height:none;overflow:visible}
+  .card,.kpi{box-shadow:none;break-inside:avoid}
+  @page{size:A4;margin:12mm}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
+<header class="top">
+<div>
 <h1>DCC markup & commission calculator</h1>
-<p class="lede">Work out what a DCC transaction costs the shopper, how the markup splits between the merchant, Global Payments and the DCC provider, and what that adds up to per month. Every number updates as you type. Reference rates can be fetched live (ECB reference rates, with a market-rate fallback for other currencies) or typed in.</p>
+<p class="lede">Model a dynamic currency conversion (DCC) transaction end to end: what the shopper pays, how the markup is shared, the monthly revenue it creates and how it moves with the markup. Reference rates load automatically.</p>
+</div>
+<div class="actions">
+<button type="button" class="btn square" id="shareBtn">Copy share link</button>
+<button type="button" class="btn square" id="copyBtn">Copy summary</button>
+<button type="button" class="btn square" id="printBtn">Print / save PDF</button>
+<button type="button" class="btn square" id="resetBtn">Reset</button>
+</div>
+</header>
 
 <div class="grid">
-<form class="card" id="form" autocomplete="off">
+<form class="card inputs" id="form" autocomplete="off" novalidate>
 <h2>Inputs</h2>
-<p class="hint">Quick start with a corridor, then adjust.</p>
+<p class="hint">Pick a corridor to start, then adjust anything.</p>
 <div class="presets" id="presets">
 <button type="button" class="btn" data-p="usmx">US card in Mexico</button>
 <button type="button" class="btn" data-p="caus">Canadian card in US</button>
 <button type="button" class="btn" data-p="mxus">Mexican card in US</button>
 <button type="button" class="btn" data-p="ukes">UK card in Spain</button>
 <button type="button" class="btn" data-p="usca">US card in Canada</button>
+<button type="button" class="btn" data-p="cnjp">Chinese card in Japan</button>
+<button type="button" class="btn" data-p="inae">Indian card in UAE</button>
 </div>
 
 <fieldset>
 <legend>Transaction</legend>
-<div class="row">
-<label>Merchant (local) currency<input id="mcy" value="MXN" maxlength="3"></label>
-<label>Cardholder (home) currency<input id="ccy" value="USD" maxlength="3"></label>
+<div class="row cur">
+<label>Merchant (local) currency<select id="mcy"></select></label>
+<button type="button" class="btn icon" id="swapBtn" title="Swap currencies" aria-label="Swap currencies">⇄</button>
+<label>Cardholder (home) currency<select id="ccy"></select></label>
 </div>
-<div class="row">
-<label>Purchase amount (local)<input id="amt" type="number" min="0" step="0.01" value="2000"></label>
-<label><span>Reference rate: 1 <span data-t="ccy">USD</span> = ? <span data-t="mcy">MXN</span></span><input id="ref" type="number" min="0" step="0.0001" value="18.00"></label>
+<div class="row one">
+<label>Purchase amount (in merchant currency)<input id="amt" type="number" min="0" step="0.01" inputmode="decimal"><span class="sub" id="amtSub"></span></label>
 </div>
-<div class="ratebar">
-<button type="button" class="btn" id="fetchRate">Fetch live rate</button>
-<label><input type="checkbox" id="autoRate" checked> Auto-fetch when currencies change</label>
+<div class="ratebox">
+<div class="row">
+<label><span>Reference rate: 1 <b data-t="ccy">USD</b> = ? <b data-t="mcy">MXN</b></span><input id="ref" type="number" min="0" step="any" inputmode="decimal"><span class="sub" id="refInv"></span></label>
+<label>Reference rate source<select id="refsrc"><option>ECB reference rate</option><option>Market rate (open.er-api.com)</option><option>Mid-market rate</option><option>Visa rate</option><option>Mastercard rate</option><option>Provider wholesale rate</option><option>Entered by hand</option></select></label>
+</div>
+<div class="rateline">
+<button type="button" class="btn square primary" id="fetchRate">Fetch live rate</button>
+<label><input type="checkbox" id="autoRate" checked> Auto-fetch on currency change</label>
 </div>
 <p id="rateMsg" aria-live="polite"></p>
-<div class="row">
-<label>Reference rate source<select id="refsrc"><option>mid-market rate</option><option>ECB reference rate</option><option>market rate (open.er-api.com)</option><option>Visa rate</option><option>Mastercard rate</option><option>wholesale rate</option></select></label>
-<label>DCC markup over reference (%)<input id="mk" type="number" min="0" step="0.05" value="4"></label>
+</div>
+<div class="row one">
+<label>DCC markup over the reference rate (%)<input id="mk" type="number" min="0" max="30" step="0.05" inputmode="decimal"></label>
 </div>
 </fieldset>
 
 <fieldset>
-<legend>How the markup is shared</legend>
+<legend>Who shares the markup</legend>
 <div class="row">
-<label>Merchant share of markup (%)<input id="shM" type="number" min="0" max="100" step="0.5" value="25"></label>
-<label>Global Payments share (%)<input id="shG" type="number" min="0" max="100" step="0.5" value="15"></label>
+<label>Party 1 name<input id="n1" maxlength="30"></label>
+<label>Share of markup (%)<input id="shM" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label>
 </div>
 <div class="row">
-<label>DCC provider share (%) <input id="shP" readonly></label>
-<label>Costs (scheme, FX, processing) in bps of amount<input id="cost" type="number" min="0" step="1" value="20"></label>
+<label>Party 2 name<input id="n2" maxlength="30"></label>
+<label>Share of markup (%)<input id="shG" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label>
 </div>
-<div class="row one">
-<label>Who pays those costs<select id="costWho"><option value="P">DCC provider</option><option value="G">Global Payments</option><option value="S">Split by share</option><option value="C">Cardholder (added to the DCC price)</option></select></label>
+<div class="row">
+<label>Party 3 name<input id="n3" maxlength="30"></label>
+<label>Share of markup (%) <input id="shP" readonly tabindex="-1"><span class="sub">The remainder, so shares add to 100%.</span></label>
 </div>
 <p class="warn" id="shareWarn"></p>
+<div class="row">
+<label>Scheme, FX and processing costs (bps of purchase)<input id="cost" type="number" min="0" step="1" inputmode="numeric"><span class="sub">100 bps = 1%</span></label>
+<label>Who pays those costs<select id="costWho"><option value="P">Party 3</option><option value="G">Party 2</option><option value="M">Party 1</option><option value="S">Split by share</option><option value="C">Cardholder (added to the price)</option></select></label>
+</div>
 </fieldset>
 
 <fieldset>
 <legend>Shopper's alternative</legend>
 <div class="row one">
-<label>Shopper's bank FX fee if they pay in local currency (%)<input id="fee" type="number" min="0" step="0.05" value="3"></label>
+<label>Shopper's own bank FX fee if they pay in local currency (%)<input id="fee" type="number" min="0" max="20" step="0.05" inputmode="decimal"></label>
 </div>
 </fieldset>
 
 <fieldset>
 <legend>Monthly projection</legend>
 <div class="row">
-<label>Eligible foreign-card volume per month (local)<input id="vol" type="number" min="0" step="1000" value="10000000"></label>
-<label>Acceptance rate at this markup (%)<input id="acc" type="number" min="0" max="100" step="0.5" value="15"></label>
+<label>Eligible foreign-card volume per month (merchant currency)<input id="vol" type="number" min="0" step="1000" inputmode="numeric"><span class="sub" id="volSub"></span></label>
+<label>Acceptance rate at this markup (%)<input id="acc" type="number" min="0" max="100" step="0.5" inputmode="decimal"><span class="sub">Share of eligible volume that chooses DCC</span></label>
 </div>
 <div class="row one">
-<label>Acceptance change per +1 point of markup (points, for the sensitivity table)<input id="el" type="number" step="0.5" value="-3"></label>
+<label>Acceptance change per +1 point of markup (points)<input id="el" type="number" min="-20" max="20" step="0.5" inputmode="decimal"><span class="sub">Used for the sensitivity chart. −3 means each extra 1% markup loses 3 points of acceptance.</span></label>
 </div>
 </fieldset>
 </form>
 
-<div class="out">
+<main class="out">
 <div class="kpis">
-<div class="kpi"><div class="v" id="kRate">—</div><div class="l" id="kRateL">DCC rate offered</div></div>
-<div class="kpi"><div class="v" id="kPay">—</div><div class="l">Shopper pays with DCC</div></div>
-<div class="kpi"><div class="v" id="kMk">—</div><div class="l">Markup earned on this purchase</div></div>
-<div class="kpi"><div class="v" id="kMonth">—</div><div class="l">Total markup revenue per month</div></div>
+<div class="kpi"><div class="v" id="kRate">—</div><div class="s" id="kRateS"></div><div class="l">DCC rate offered to the shopper</div></div>
+<div class="kpi"><div class="v" id="kPay">—</div><div class="s" id="kPayS"></div><div class="l">Shopper pays with DCC</div></div>
+<div class="kpi"><div class="v" id="kMk">—</div><div class="s" id="kMkS"></div><div class="l">Markup earned on this purchase</div></div>
+<div class="kpi"><div class="v" id="kMonth">—</div><div class="s" id="kMonthS"></div><div class="l">Net revenue per month, all parties</div></div>
 </div>
 
 <section class="card">
-<h2>Shopper view</h2>
-<p class="hint">What the cardholder sees, and what it costs them versus paying in local currency with their bank's fee.</p>
-<div class="screen" aria-label="Neutral two-option DCC screen preview">
-<div class="choice"><div class="small">Pay in <span data-t="mcy">MXN</span></div><div class="big" id="sLocal">—</div><div class="small">Your bank converts; its fees apply</div></div>
-<div class="choice"><div class="small">Pay in <span data-t="ccy">USD</span></div><div class="big" id="sDcc">—</div><div class="small" id="sDccNote">—</div></div>
+<h2>What the shopper sees and pays</h2>
+<p class="hint">A neutral two-option choice, as card-scheme rules require, and the cost against paying in local currency through the shopper's bank.</p>
+<div class="screen" aria-label="DCC terminal screen preview">
+<div class="choice"><div class="small">Pay in <b data-t="mcy">MXN</b></div><div class="big" id="sLocal">—</div><div class="small">Your bank converts; its fees apply</div></div>
+<div class="choice"><div class="small">Pay in <b data-t="ccy">USD</b></div><div class="big" id="sDcc">—</div><div class="small" id="sDccNote">—</div></div>
 </div>
-<table style="margin-top:14px">
+<div class="two">
+<div class="tablewrap">
+<table>
 <tbody>
 <tr><td>Pay in <span data-t="ccy">USD</span> with DCC</td><td class="n" id="tDcc">—</td></tr>
-<tr><td>Pay in <span data-t="mcy">MXN</span>, bank converts at reference + <span id="tFeeP">—</span></td><td class="n" id="tLocal">—</td></tr>
+<tr><td>Pay in <span data-t="mcy">MXN</span>; bank converts at reference + <span id="tFeeP">—</span></td><td class="n" id="tLocal">—</td></tr>
 <tr><td>Difference for the shopper</td><td class="n" id="tDiff">—</td></tr>
-<tr><td>Verdict</td><td class="n"><span class="verdict" id="tVerdict">—</span></td></tr>
 <tr><td>Effective markup the shopper pays</td><td class="n" id="tEff">—</td></tr>
-<tr><td>Break-even markup (DCC costs the same as the bank fee)</td><td class="n" id="tBe">—</td></tr>
+<tr><td>Break-even markup (same cost as bank fee)</td><td class="n" id="tBe">—</td></tr>
+<tr><td>Verdict</td><td class="n"><span class="verdict" id="tVerdict">—</span></td></tr>
 </tbody>
 </table>
-<div class="receipt" id="receipt">—</div>
+</div>
+<pre class="receipt" id="receipt">—</pre>
+</div>
 </section>
 
 <section class="card">
 <h2>Commission split on this purchase</h2>
-<p class="hint">Markup = DCC amount minus the amount at the reference rate. Costs are deducted from the party you chose, or added to the shopper's price when the cardholder pays them.</p>
+<p class="hint">Markup = what the shopper pays with DCC minus the value at the reference rate. Costs come out of the party you chose, or are added to the shopper's price.</p>
 <div class="bar" id="splitBar"></div>
-<div class="legend"><span><i style="background:var(--c1)"></i>Merchant</span><span><i style="background:var(--c2)"></i>Global Payments</span><span><i style="background:var(--c3)"></i>DCC provider</span></div>
+<div class="legend" id="splitLegend"></div>
 <div class="tablewrap" style="margin-top:10px">
-<table>
+<table id="splitTbl">
 <thead><tr><th>Party</th><th class="n">Share of markup</th><th class="n">% of purchase</th><th class="n">Gross (<span data-t="ccy">USD</span>)</th><th class="n">Gross (<span data-t="mcy">MXN</span>)</th><th class="n">Costs (<span data-t="mcy">MXN</span>)</th><th class="n">Net (<span data-t="mcy">MXN</span>)</th></tr></thead>
 <tbody id="splitBody"></tbody>
 </table>
@@ -177,234 +241,387 @@ tr.cur td{background:var(--accent-soft);font-weight:600}
 </section>
 
 <section class="card">
-<h2>Monthly and annual projection</h2>
-<p class="hint">Accepted volume = eligible volume × acceptance rate. Revenue uses the same split and costs.</p>
+<h2>Monthly and annual revenue</h2>
+<p class="hint" id="projHint">Accepted volume = eligible volume × acceptance rate.</p>
 <div class="tablewrap">
 <table>
-<thead><tr><th>Party</th><th class="n">Net per month (<span data-t="mcy">MXN</span>)</th><th class="n">Net per year (<span data-t="mcy">MXN</span>)</th><th class="n">% of eligible volume</th></tr></thead>
+<thead><tr><th>Party</th><th class="n">Net per month</th><th class="n">Net per year</th><th class="n">% of eligible volume</th></tr></thead>
 <tbody id="projBody"></tbody>
 </table>
 </div>
 </section>
 
 <section class="card">
-<h2>Markup sensitivity</h2>
-<p class="hint">Acceptance moves by your elasticity setting for each point of markup away from the current one. Highlighted row = your inputs.</p>
-<div class="tablewrap">
-<table>
-<thead><tr><th class="n">Markup</th><th class="n">Est. acceptance</th><th class="n">Total markup / month</th><th class="n">Merchant net / month</th><th class="n">Global Payments net / month</th><th>DCC vs bank fee</th></tr></thead>
+<h2>How revenue moves with the markup</h2>
+<p class="hint">Acceptance changes by your elasticity for every point of markup. The dashed line is the shopper's bank fee: to its right, DCC costs the shopper more than paying in local currency.</p>
+<div class="legend"><span><i style="background:var(--c1)"></i>Total net revenue / month</span><span><i style="background:var(--c2)"></i><span id="lgP1">Party 1</span> net / month</span><span><i style="background:var(--c4)"></i>Your inputs</span></div>
+<div class="chart" id="sensChart" role="img" aria-label="Monthly revenue by markup"></div>
+<div class="tablewrap" style="margin-top:10px">
+<table id="sensTbl">
+<thead><tr><th class="n">Markup</th><th class="n">Est. acceptance</th><th class="n">Total net / month</th><th class="n" id="thP1">Party 1 net / month</th><th class="n" id="thP2">Party 2 net / month</th><th>DCC vs bank fee</th></tr></thead>
 <tbody id="sensBody"></tbody>
 </table>
 </div>
 </section>
 
-<section class="card">
-<h2>Share this scenario</h2>
-<p class="hint">Copies a plain-text summary of these inputs and results to paste into email or chat.</p>
-<div class="copyrow"><button type="button" class="btn primary" id="copyBtn">Copy scenario summary</button><span id="copyMsg"></span></div>
-</section>
+<div class="foot">
+<details><summary>How this is calculated</summary>
+<p>Value at reference = purchase ÷ reference rate. Shopper pays with DCC = value at reference × (1 + markup), plus the costs when the cardholder pays them. Markup = value at reference × markup, shared by the three parties' percentages; costs (bps of the purchase) are then deducted from whichever party bears them. Local-currency alternative = value at reference × (1 + bank fee). Monthly figures scale the per-purchase result by accepted volume (eligible volume × acceptance).</p>
+<p>Provider contracts often quote a merchant rebate as a % of DCC volume rather than a share of markup: a rebate of R% of volume equals a share of R ÷ markup (for example, 1% of volume at a 4% markup = 25% share).</p>
+</details>
+<p>Live rates: ECB reference rates via the free Frankfurter API, with open.er-api.com market rates as a fallback for currencies the ECB does not publish. They are indicative, not a provider's wholesale DCC rate. Scheme rules require a free, neutral choice between currencies with the rate and markup shown; EU and UK rules require the markup over the ECB rate. Illustrative model, not financial advice.</p>
+</div>
+</main>
+</div>
+</div>
 
-<p class="foot">Illustrative calculator. The markup is measured over the reference rate you enter; scheme rules require the cardholder to choose freely between the two currencies, with the rate and markup shown on screen and receipt, and EU/UK rules require the markup over the ECB rate. Real provider contracts may define rebates as a % of DCC volume rather than a share of markup: a rebate of R% of volume equals a markup share of R ÷ markup.</p>
-</div>
-</div>
-</div>
+<div class="dialog" id="dlg" hidden><div class="box"><h2 id="dlgTitle">Copy</h2><p class="hint" id="dlgHint">Copy the text below.</p><textarea id="dlgText" readonly></textarea><div style="margin-top:10px;text-align:right"><button type="button" class="btn square" id="dlgClose">Close</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
 
 <script>
+(() => {
+'use strict';
 const $ = (id) => document.getElementById(id);
-const presets = {
-  usmx: {mcy: 'MXN', ccy: 'USD', amt: 2000, ref: 18.0, mk: 4, fee: 3},
-  caus: {mcy: 'USD', ccy: 'CAD', amt: 120, ref: 0.72, mk: 4, fee: 2.5},
-  mxus: {mcy: 'USD', ccy: 'MXN', amt: 120, ref: 0.055, mk: 4, fee: 3},
-  ukes: {mcy: 'EUR', ccy: 'GBP', amt: 80, ref: 1.17, mk: 3.5, fee: 2.99},
-  usca: {mcy: 'CAD', ccy: 'USD', amt: 150, ref: 1.39, mk: 4, fee: 3}
-};
-const num = (id) => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
-const code = (id) => ($(id).value || '').trim().toUpperCase().slice(0, 3);
-const money = (v, c) => { try { return new Intl.NumberFormat(undefined, {style: 'currency', currency: c, maximumFractionDigits: 2}).format(v); } catch (e) { return v.toLocaleString(undefined, {maximumFractionDigits: 2}) + ' ' + c; } };
-const pct = (v, d = 2) => (isFinite(v) ? v.toFixed(d) : '—') + '%';
-const rateFmt = (v) => isFinite(v) && v > 0 ? (v >= 10 ? v.toFixed(4) : v.toFixed(6).replace(/0+$/, '').replace(/\.$/, '')) : '—';
 
+const CURRENCIES = [
+  ['AED','UAE dirham'],['ARS','Argentine peso'],['AUD','Australian dollar'],['BDT','Bangladeshi taka'],['BGN','Bulgarian lev'],['BRL','Brazilian real'],['CAD','Canadian dollar'],['CHF','Swiss franc'],['CLP','Chilean peso'],['CNY','Chinese yuan'],['COP','Colombian peso'],['CZK','Czech koruna'],['DKK','Danish krone'],['EGP','Egyptian pound'],['EUR','Euro'],['GBP','British pound'],['HKD','Hong Kong dollar'],['HUF','Hungarian forint'],['IDR','Indonesian rupiah'],['ILS','Israeli shekel'],['INR','Indian rupee'],['ISK','Icelandic krona'],['JPY','Japanese yen'],['KES','Kenyan shilling'],['KRW','South Korean won'],['KWD','Kuwaiti dinar'],['LKR','Sri Lankan rupee'],['MXN','Mexican peso'],['MYR','Malaysian ringgit'],['NGN','Nigerian naira'],['NOK','Norwegian krone'],['NZD','New Zealand dollar'],['PEN','Peruvian sol'],['PHP','Philippine peso'],['PKR','Pakistani rupee'],['PLN','Polish zloty'],['QAR','Qatari riyal'],['RON','Romanian leu'],['SAR','Saudi riyal'],['SEK','Swedish krona'],['SGD','Singapore dollar'],['THB','Thai baht'],['TRY','Turkish lira'],['TWD','Taiwan dollar'],['USD','US dollar'],['VND','Vietnamese dong'],['ZAR','South African rand']
+];
+const ECB = new Set(['AUD','BGN','BRL','CAD','CHF','CNY','CZK','DKK','EUR','GBP','HKD','HUF','IDR','ILS','INR','ISK','JPY','KRW','MXN','MYR','NOK','NZD','PHP','PLN','RON','SEK','SGD','THB','TRY','USD','ZAR']);
+
+// Example rates are used only if live rates cannot be fetched.
+const PRESETS = {
+  usmx: {mcy:'MXN', ccy:'USD', amt:2000, ref:18.5, mk:4, fee:3, vol:10000000, acc:15},
+  caus: {mcy:'USD', ccy:'CAD', amt:120, ref:0.72, mk:4, fee:2.5, vol:2000000, acc:15},
+  mxus: {mcy:'USD', ccy:'MXN', amt:120, ref:0.054, mk:4, fee:3, vol:2000000, acc:15},
+  ukes: {mcy:'EUR', ccy:'GBP', amt:80, ref:1.17, mk:3.5, fee:2.99, vol:1500000, acc:12},
+  usca: {mcy:'CAD', ccy:'USD', amt:150, ref:1.39, mk:4, fee:3, vol:1500000, acc:15},
+  cnjp: {mcy:'JPY', ccy:'CNY', amt:15000, ref:21, mk:4, fee:1.5, vol:300000000, acc:15},
+  inae: {mcy:'AED', ccy:'INR', amt:500, ref:0.043, mk:4, fee:4.13, vol:5000000, acc:15}
+};
+const DEFAULTS = {mcy:'MXN', ccy:'USD', amt:2000, ref:18.5, refsrc:'ECB reference rate', mk:4, n1:'Merchant', n2:'Global Payments', n3:'DCC provider', shM:25, shG:15, cost:20, costWho:'P', fee:3, vol:10000000, acc:15, el:-3};
+const FIELDS = Object.keys(DEFAULTS);
+
+// ---------- setup ----------
+const fillCur = (sel) => { CURRENCIES.forEach(([c, n]) => { const o = document.createElement('option'); o.value = c; o.textContent = `${c} · ${n}`; sel.appendChild(o); }); };
+fillCur($('mcy')); fillCur($('ccy'));
+
+const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const NF = (opts) => new Intl.NumberFormat('en-US', opts);
+const money = (v, c, dp) => {
+  if (!Number.isFinite(v)) return '—';
+  const digits = dp ?? (Math.abs(v) >= 1000 ? 0 : 2);
+  try { return NF({style:'currency', currency:c, minimumFractionDigits:digits, maximumFractionDigits:digits}).format(v); }
+  catch (e) { return NF({minimumFractionDigits:digits, maximumFractionDigits:digits}).format(v) + ' ' + c; }
+};
+const money2 = (v, c) => money(v, c, 2);
+const pct = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d) + '%' : '—';
+const rateFmt = (v) => { if (!Number.isFinite(v) || v <= 0) return '—'; return v >= 100 ? v.toFixed(2) : v >= 1 ? v.toFixed(4) : v.toPrecision(4); };
+const names = () => [$('n1').value.trim() || 'Party 1', $('n2').value.trim() || 'Party 2', $('n3').value.trim() || 'Party 3'];
+
+function setFields(obj) {
+  Object.entries(obj).forEach(([k, v]) => {
+    const el = $(k); if (!el) return;
+    if (el.tagName === 'SELECT') {
+      const o = [...el.options].find((x) => x.value === String(v) || x.text === String(v));
+      if (o) el.value = o.value;
+    } else el.value = v;
+  });
+}
+
+// ---------- model ----------
 function compute(mkOverride, accOverride) {
-  const mcy = code('mcy') || 'LCL', ccy = code('ccy') || 'HOME';
-  const amt = num('amt'), ref = num('ref'), mk = mkOverride ?? num('mk'), fee = num('fee');
-  const shM = Math.max(0, num('shM')), shG = Math.max(0, num('shG')), shP = Math.max(0, 100 - shM - shG);
-  const costBps = num('cost'), who = $('costWho').value;
-  const vol = num('vol'), acc = accOverride ?? num('acc');
-  // Reference rate is 1 home = ref local; home amount at reference = amt / ref
-  const homeAtRef = ref > 0 ? amt / ref : 0;
-  const costLocal0 = amt * num('cost') / 10000;
-  const cardholderPays = $('costWho').value === 'C';
-  const dccHome = homeAtRef * (1 + mk / 100) + (cardholderPays && ref > 0 ? costLocal0 / ref : 0);
-  const dccRate = dccHome > 0 ? amt / dccHome : 0; // local per 1 home, as offered (incl. any cardholder-paid costs)
-  const effMk = homeAtRef > 0 ? (dccHome / homeAtRef - 1) * 100 : 0;
-  const offeredHomePerLocal = ref > 0 ? (1 + mk / 100) / ref : 0;
-  const localPathHome = homeAtRef * (1 + fee / 100);
-  const markupHome = homeAtRef * mk / 100;
-  const markupLocal = markupHome * ref;
+  const mcy = $('mcy').value, ccy = $('ccy').value;
+  const amt = Math.max(0, num('amt')), ref = Math.max(0, num('ref'));
+  const mk = mkOverride ?? Math.max(0, num('mk'));
+  const fee = Math.max(0, num('fee'));
+  const shM = Math.min(100, Math.max(0, num('shM')));
+  const shG = Math.min(100 - shM, Math.max(0, num('shG')));
+  const shP = Math.max(0, 100 - shM - shG);
+  const costBps = Math.max(0, num('cost')), who = $('costWho').value;
+  const vol = Math.max(0, num('vol'));
+  const acc = Math.min(100, Math.max(0, accOverride ?? num('acc')));
   const costLocal = amt * costBps / 10000;
+  const cardholderPays = who === 'C';
+  const homeAtRef = ref > 0 ? amt / ref : 0;
+  const markupHome = homeAtRef * mk / 100;
+  const markupLocal = amt * mk / 100;
+  const dccHome = homeAtRef + markupHome + (cardholderPays && ref > 0 ? costLocal / ref : 0);
+  const dccRate = dccHome > 0 ? amt / dccHome : 0;
+  const effMk = homeAtRef > 0 ? (dccHome / homeAtRef - 1) * 100 : 0;
+  const localPathHome = homeAtRef * (1 + fee / 100);
+  const nm = names();
   const parties = [
-    {k: 'M', name: 'Merchant', share: shM, col: 'var(--c1)'},
-    {k: 'G', name: 'Global Payments', share: shG, col: 'var(--c2)'},
-    {k: 'P', name: 'DCC provider', share: shP, col: 'var(--c3)'}
+    {k:'M', name:nm[0], share:shM, col:'var(--c1)'},
+    {k:'G', name:nm[1], share:shG, col:'var(--c2)'},
+    {k:'P', name:nm[2], share:shP, col:'var(--c3)'}
   ].map((p) => {
     const grossLocal = markupLocal * p.share / 100;
     let c = 0;
     if (who === 'S') c = costLocal * p.share / 100; else if (who === p.k) c = costLocal;
     return {...p, grossLocal, grossHome: markupHome * p.share / 100, cost: c, net: grossLocal - c, pctOfAmt: amt > 0 ? grossLocal / amt * 100 : 0};
   });
+  const netTotal = parties.reduce((a, p) => a + p.net, 0);
   const accepted = vol * acc / 100;
-  const scale = amt > 0 ? accepted / amt : 0; // number of "purchases" worth of volume
-  return {mcy, ccy, amt, ref, mk, fee, effMk, cardholderPays, shM, shG, shP, costBps, who, vol, acc, homeAtRef, dccHome, dccRate, offeredHomePerLocal, localPathHome, markupHome, markupLocal, costLocal, parties, accepted, scale, over: (shM + shG) > 100};
+  const scale = amt > 0 ? accepted / amt : 0;
+  return {mcy, ccy, amt, ref, mk, fee, shM, shG, shP, costBps, who, cardholderPays, vol, acc, costLocal, homeAtRef, markupHome, markupLocal, dccHome, dccRate, effMk, localPathHome, parties, netTotal, accepted, scale, over: num('shM') + num('shG') > 100};
 }
+
+// ---------- rendering ----------
+const td = (text, cls) => { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; };
+function row(tb, cells, cls) { const tr = document.createElement('tr'); if (cls) tr.className = cls; cells.forEach((c, i) => tr.appendChild(td(c, i > 0 ? 'n' : ''))); tb.appendChild(tr); return tr; }
 
 function render() {
   const r = compute();
   document.querySelectorAll('[data-t="mcy"]').forEach((e) => { e.textContent = r.mcy; });
   document.querySelectorAll('[data-t="ccy"]').forEach((e) => { e.textContent = r.ccy; });
+  const nm = names();
+  const who = $('costWho');
+  who.options[0].text = nm[2]; who.options[1].text = nm[1]; who.options[2].text = nm[0];
   $('shP').value = r.shP.toFixed(1);
-  $('shareWarn').textContent = r.over ? 'Merchant + Global Payments shares exceed 100%; the DCC provider share has been set to 0%.' : '';
+  $('shareWarn').textContent = r.over ? `${nm[0]} + ${nm[1]} shares exceed 100%; ${nm[1]} has been capped so the total is 100%.` : '';
+  $('amtSub').textContent = r.amt ? money2(r.amt, r.mcy) : '';
+  $('volSub').textContent = r.vol ? money(r.vol, r.mcy, 0) + ' per month' : '';
+  $('refInv').textContent = r.ref > 0 ? `1 ${r.mcy} = ${rateFmt(1 / r.ref)} ${r.ccy}` : 'Enter or fetch a rate';
 
-  $('kRate').textContent = `1 ${r.ccy} = ${rateFmt(r.dccRate)} ${r.mcy}`;
-  $('kRateL').textContent = `DCC rate offered (reference ${rateFmt(r.ref)})`;
-  $('kPay').textContent = money(r.dccHome, r.ccy);
-  $('kMk').textContent = money(r.markupLocal, r.mcy);
-  $('kMonth').textContent = money(r.markupLocal * r.scale, r.mcy);
+  const noRate = !(r.ref > 0);
+  $('kRate').textContent = noRate ? '—' : `${rateFmt(r.dccRate)} ${r.mcy}`;
+  $('kRateS').textContent = noRate ? 'Needs a reference rate' : `per 1 ${r.ccy} · reference ${rateFmt(r.ref)} · ${pct(r.effMk)} markup`;
+  $('kPay').textContent = noRate ? '—' : money2(r.dccHome, r.ccy);
+  $('kPayS').textContent = noRate ? '' : `for ${money2(r.amt, r.mcy)}`;
+  $('kMk').textContent = money2(r.markupLocal, r.mcy);
+  $('kMkS').textContent = noRate ? '' : `${money2(r.markupHome, r.ccy)} · ${pct(r.mk)} of purchase`;
+  $('kMonth').textContent = money(r.netTotal * r.scale, r.mcy, 0);
+  $('kMonthS').textContent = `${money(r.netTotal * r.scale * 12, r.mcy, 0)} per year`;
 
-  $('sLocal').textContent = money(r.amt, r.mcy);
-  $('sDcc').textContent = money(r.dccHome, r.ccy);
-  $('sDccNote').textContent = `Rate 1 ${r.ccy} = ${rateFmt(r.dccRate)} ${r.mcy}, incl. ${pct(r.effMk)} markup`;
-  $('tDcc').textContent = money(r.dccHome, r.ccy);
+  $('sLocal').textContent = money2(r.amt, r.mcy);
+  $('sDcc').textContent = noRate ? '—' : money2(r.dccHome, r.ccy);
+  $('sDccNote').textContent = noRate ? '' : `1 ${r.ccy} = ${rateFmt(r.dccRate)} ${r.mcy}, incl. ${pct(r.effMk)} markup`;
+  $('tDcc').textContent = noRate ? '—' : money2(r.dccHome, r.ccy);
   $('tFeeP').textContent = pct(r.fee);
-  $('tLocal').textContent = money(r.localPathHome, r.ccy);
+  $('tLocal').textContent = noRate ? '—' : money2(r.localPathHome, r.ccy);
   const diff = r.dccHome - r.localPathHome;
-  $('tDiff').textContent = (diff >= 0 ? '+' : '−') + money(Math.abs(diff), r.ccy) + ` (${diff >= 0 ? '+' : '−'}${pct(Math.abs(r.homeAtRef ? diff / r.homeAtRef * 100 : 0))})`;
-  const v = $('tVerdict');
-  const tol = r.homeAtRef * 0.0005;
-  if (Math.abs(diff) <= tol) { v.textContent = 'About the same'; v.className = 'verdict eq'; }
-  else if (diff > 0) { v.textContent = 'DCC costs the shopper more'; v.className = 'verdict bad'; }
-  else { v.textContent = 'DCC is cheaper for the shopper'; v.className = 'verdict good'; }
+  $('tDiff').textContent = noRate ? '—' : `${diff >= 0 ? '+' : '−'}${money2(Math.abs(diff), r.ccy)} (${diff >= 0 ? '+' : '−'}${pct(Math.abs(r.homeAtRef ? diff / r.homeAtRef * 100 : 0))})`;
   $('tEff').textContent = pct(r.effMk);
   $('tBe').textContent = pct(r.fee);
+  const v = $('tVerdict');
+  if (noRate) { v.textContent = '—'; v.className = 'verdict'; }
+  else if (Math.abs(r.effMk - r.fee) < 0.05) { v.textContent = 'About the same for the shopper'; v.className = 'verdict eq'; }
+  else if (r.effMk > r.fee) { v.textContent = 'DCC costs the shopper more'; v.className = 'verdict bad'; }
+  else { v.textContent = 'DCC is cheaper for the shopper'; v.className = 'verdict good'; }
 
-  $('receipt').textContent =
-`Transaction amount          ${money(r.amt, r.mcy)}
-Exchange rate               1 ${r.ccy} = ${rateFmt(r.dccRate)} ${r.mcy}
-Markup over ${$('refsrc').value.padEnd(16)}${pct(r.effMk)}${r.cardholderPays ? `\n  (${pct(r.mk)} markup + ${pct(r.effMk - r.mk)} costs)` : ''}
-Total charged               ${money(r.dccHome, r.ccy)}
-
-I have been offered a choice of currencies and
-I agree to pay in ${r.ccy}. Currency conversion is
-provided by the merchant, not by the card network.`;
+  const lines = [
+    ['Transaction amount', money2(r.amt, r.mcy)],
+    ['Exchange rate', `1 ${r.ccy} = ${rateFmt(r.dccRate)} ${r.mcy}`],
+    [`Markup over ${$('refsrc').value}`, pct(r.effMk)],
+  ];
+  if (r.cardholderPays && r.costBps > 0) lines.push(['  of which costs', pct(r.effMk - r.mk)]);
+  lines.push(['Total charged', noRate ? '—' : money2(r.dccHome, r.ccy)]);
+  const w = Math.max(...lines.map((l) => l[0].length)) + 2;
+  $('receipt').textContent = lines.map(([a, b]) => a.padEnd(w) + b).join('\n') +
+    `\n\nI was offered a choice of currencies and\nchose to pay in ${r.ccy}. Currency conversion is\noffered by the merchant, not the card network.`;
 
   const bar = $('splitBar'); bar.replaceChildren();
-  r.parties.forEach((p) => { const s = document.createElement('span'); s.style.width = p.share + '%'; s.style.background = p.col; s.title = `${p.name} ${pct(p.share, 1)}`; bar.appendChild(s); });
-
+  const lg = $('splitLegend'); lg.replaceChildren();
+  r.parties.forEach((p) => {
+    const s = document.createElement('span'); s.style.width = p.share + '%'; s.style.background = p.col; s.title = `${p.name} ${pct(p.share, 1)}`; bar.appendChild(s);
+    const l = document.createElement('span'); const i = document.createElement('i'); i.style.background = p.col; l.append(i, `${p.name} ${pct(p.share, 1)}`); lg.appendChild(l);
+  });
   const sb = $('splitBody'); sb.replaceChildren();
-  const addRow = (tb, cells, cls) => { const tr = document.createElement('tr'); if (cls) tr.className = cls; cells.forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i > 0) td.className = 'n'; tr.appendChild(td); }); tb.appendChild(tr); };
-  r.parties.forEach((p) => addRow(sb, [p.name, pct(p.share, 1), pct(p.pctOfAmt), money(p.grossHome, r.ccy), money(p.grossLocal, r.mcy), money(p.cost, r.mcy), money(p.net, r.mcy)]));
-  if (r.cardholderPays) addRow(sb, ['Cardholder (costs passed on)', '', pct(r.amt ? r.costLocal / r.amt * 100 : 0), money(r.costLocal / (r.ref || 1), r.ccy), money(r.costLocal, r.mcy), 'pays ' + money(r.costLocal, r.mcy), '']);
-  addRow(sb, ['Total', '100.0%', pct(r.amt ? r.markupLocal / r.amt * 100 : 0), money(r.markupHome, r.ccy), money(r.markupLocal, r.mcy), money(r.costLocal, r.mcy), money(r.markupLocal - (r.cardholderPays ? 0 : r.costLocal), r.mcy)], 'cur');
+  r.parties.forEach((p) => row(sb, [p.name, pct(p.share, 1), pct(p.pctOfAmt), money2(p.grossHome, r.ccy), money2(p.grossLocal, r.mcy), money2(p.cost, r.mcy), money2(p.net, r.mcy)]));
+  if (r.cardholderPays && r.costBps > 0) row(sb, ['Cardholder (pays the costs)', '—', pct(r.amt ? r.costLocal / r.amt * 100 : 0), money2(r.ref ? r.costLocal / r.ref : 0, r.ccy), '—', money2(r.costLocal, r.mcy), '—']);
+  row(sb, ['Total', '100.0%', pct(r.mk), money2(r.markupHome, r.ccy), money2(r.markupLocal, r.mcy), money2(r.cardholderPays ? 0 : r.costLocal, r.mcy), money2(r.netTotal, r.mcy)], 'tot');
 
+  $('projHint').textContent = `Accepted volume = ${money(r.vol, r.mcy, 0)} eligible × ${pct(r.acc, 1)} acceptance = ${money(r.accepted, r.mcy, 0)} per month.`;
   const pb = $('projBody'); pb.replaceChildren();
-  r.parties.forEach((p) => addRow(pb, [p.name, money(p.net * r.scale, r.mcy), money(p.net * r.scale * 12, r.mcy), pct(r.vol ? p.net * r.scale / r.vol * 100 : 0, 3)]));
-  addRow(pb, ['Total (accepted volume ' + money(r.accepted, r.mcy) + ')', money(r.parties.reduce((a, p) => a + p.net, 0) * r.scale, r.mcy), money(r.parties.reduce((a, p) => a + p.net, 0) * r.scale * 12, r.mcy), pct(r.vol ? r.parties.reduce((a, p) => a + p.net, 0) * r.scale / r.vol * 100 : 0, 3)], 'cur');
+  r.parties.forEach((p) => row(pb, [p.name, money(p.net * r.scale, r.mcy, 0), money(p.net * r.scale * 12, r.mcy, 0), pct(r.vol ? p.net * r.scale / r.vol * 100 : 0, 3)]));
+  row(pb, ['Total', money(r.netTotal * r.scale, r.mcy, 0), money(r.netTotal * r.scale * 12, r.mcy, 0), pct(r.vol ? r.netTotal * r.scale / r.vol * 100 : 0, 3)], 'tot');
 
+  renderSensitivity(r, nm);
+  saveToUrl();
+}
+
+function sensitivityRows(r) {
   const el = num('el'), base = r.mk;
   const marks = [];
-  for (let m = 1; m <= 8.0001; m += 0.5) marks.push(+m.toFixed(2));
+  for (let m = 0.5; m <= 8.0001; m += 0.5) marks.push(+m.toFixed(2));
   if (!marks.some((m) => Math.abs(m - base) < 1e-9)) marks.push(+base.toFixed(2));
   marks.sort((a, b) => a - b);
-  const sbody = $('sensBody'); sbody.replaceChildren();
-  marks.forEach((m) => {
+  return marks.map((m) => {
     const acc = Math.min(100, Math.max(0, r.acc + el * (m - base)));
     const s = compute(m, acc);
-    const tot = s.markupLocal * s.scale;
-    const pm = s.parties.find((p) => p.k === 'M'), pg = s.parties.find((p) => p.k === 'G');
-    const shopper = s.effMk < s.fee - 0.05 ? 'Cheaper' : s.effMk > s.fee + 0.05 ? 'Dearer' : 'About equal';
-    addRow(sbody, [pct(m), pct(acc, 1), money(tot, s.mcy), money(pm.net * s.scale, s.mcy), money(pg.net * s.scale, s.mcy), shopper], Math.abs(m - base) < 1e-9 ? 'cur' : '');
-    sbody.lastChild.lastChild.className = ''; sbody.lastChild.lastChild.style.whiteSpace = 'nowrap';
+    return {m, acc, total: s.netTotal * s.scale, p1: s.parties[0].net * s.scale, p2: s.parties[1].net * s.scale, eff: s.effMk, fee: s.fee, cur: Math.abs(m - base) < 1e-9};
   });
 }
 
-function summary() {
-  const r = compute();
-  const lines = [
-    'DCC scenario',
-    `Purchase: ${money(r.amt, r.mcy)}; reference rate 1 ${r.ccy} = ${rateFmt(r.ref)} ${r.mcy} (${$('refsrc').value})`,
-    `DCC markup ${pct(r.mk)} -> rate offered 1 ${r.ccy} = ${rateFmt(r.dccRate)} ${r.mcy}; shopper pays ${money(r.dccHome, r.ccy)}`,
-    `Paying in ${r.mcy} with a ${pct(r.fee)} bank fee would cost ${money(r.localPathHome, r.ccy)}`,
-    `Markup on this purchase: ${money(r.markupLocal, r.mcy)}; costs ${r.costBps} bps (${money(r.costLocal, r.mcy)}), paid by ${$('costWho').selectedOptions[0].text}`,
-    ...r.parties.map((p) => `  ${p.name}: ${pct(p.share, 1)} of markup, net ${money(p.net, r.mcy)} per purchase, ${money(p.net * r.scale, r.mcy)} per month`),
-    `Monthly: eligible ${money(r.vol, r.mcy)} x ${pct(r.acc, 1)} acceptance = ${money(r.accepted, r.mcy)} accepted; total net ${money(r.parties.reduce((a, p) => a + p.net, 0) * r.scale, r.mcy)}`
-  ];
-  return lines.join('\n');
+function renderSensitivity(r, nm) {
+  const rows = sensitivityRows(r);
+  $('lgP1').textContent = nm[0]; $('thP1').textContent = `${nm[0]} net / month`; $('thP2').textContent = `${nm[1]} net / month`;
+  const sb = $('sensBody'); sb.replaceChildren();
+  rows.forEach((d) => {
+    const vs = d.eff < d.fee - 0.05 ? 'Cheaper' : d.eff > d.fee + 0.05 ? 'Dearer' : 'About equal';
+    const tr = row(sb, [pct(d.m), pct(d.acc, 1), money(d.total, r.mcy, 0), money(d.p1, r.mcy, 0), money(d.p2, r.mcy, 0), vs], d.cur ? 'cur' : '');
+    tr.firstChild.className = 'n'; tr.lastChild.className = vs === 'Cheaper' ? 'good' : vs === 'Dearer' ? 'bad' : 'eq';
+  });
+  const W = 760, H = 260, ml = 70, mr = 14, mt = 18, mb = 34;
+  const xs = rows.map((d) => d.m);
+  const ymin = Math.min(0, ...rows.map((d) => Math.min(d.total, d.p1)));
+  const ymax = Math.max(1, ...rows.map((d) => Math.max(d.total, d.p1)));
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const X = (v) => ml + (v - x0) / ((x1 - x0) || 1) * (W - ml - mr);
+  const Y = (v) => mt + (1 - (v - ymin) / ((ymax - ymin) || 1)) * (H - mt - mb);
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const add = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); if (text != null) e.textContent = text; svg.appendChild(e); return e; };
+  const step = niceStep((ymax - ymin) / 4);
+  for (let t = Math.ceil(ymin / step) * step; t <= ymax + 1e-9; t += step) {
+    add('line', {x1: ml, x2: W - mr, y1: Y(t), y2: Y(t), stroke: 'var(--line)'});
+    add('text', {x: ml - 8, y: Y(t) + 4, 'text-anchor': 'end'}, compact(t, r.mcy));
+  }
+  for (let m = Math.ceil(x0); m <= x1; m += 1) add('text', {x: X(m), y: H - 12, 'text-anchor': 'middle'}, m + '%');
+  if (r.fee >= x0 && r.fee <= x1) {
+    add('line', {x1: X(r.fee), x2: X(r.fee), y1: mt, y2: H - mb, stroke: 'var(--muted)', 'stroke-dasharray': '4 4'});
+    add('text', {x: X(r.fee) + 4, y: H - mb - 6}, `bank fee ${pct(r.fee)}`);
+  }
+  const path = (key, col) => add('path', {d: rows.map((d, i) => `${i ? 'L' : 'M'}${X(d.m).toFixed(1)},${Y(d[key]).toFixed(1)}`).join(''), fill: 'none', stroke: col, 'stroke-width': 2.2});
+  path('total', 'var(--c1)'); path('p1', 'var(--c2)');
+  const cur = rows.find((d) => d.cur);
+  if (cur) { add('circle', {cx: X(cur.m), cy: Y(cur.total), r: 5, fill: 'var(--c4)'}); add('circle', {cx: X(cur.m), cy: Y(cur.p1), r: 4, fill: 'var(--c4)'}); }
+  const best = rows.reduce((a, b) => (b.total > a.total ? b : a));
+  if (best.total > 0) add('text', {x: Math.min(W - mr - 40, Math.max(ml + 40, X(best.m))), y: Math.max(mt + 16, Y(best.total) - 8), 'text-anchor': 'middle'}, `peak at ${pct(best.m, 1)}`);
+  $('sensChart').replaceChildren(svg);
 }
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))); const n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+function compact(v, c) { try { return NF({style:'currency', currency:c, notation:'compact', maximumFractionDigits:1}).format(v); } catch (e) { return NF({notation:'compact'}).format(v); } }
 
-$('form').addEventListener('input', render);
-$('form').addEventListener('change', render);
-$('form').addEventListener('submit', (e) => e.preventDefault());
-$('presets').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-p]'); if (!b) return;
-  const p = presets[b.dataset.p];
-  Object.entries(p).forEach(([k, v]) => { $(k).value = v; });
-  render();
-});
-$('copyBtn').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(summary()); $('copyMsg').textContent = 'Copied.'; }
-  catch (e) { $('copyMsg').textContent = 'Copy is blocked here; select the text below instead.'; const pre = document.createElement('pre'); pre.className = 'receipt'; pre.textContent = summary(); $('copyMsg').after(pre); }
-});
-// ---- Live reference rates ----
-// 1st choice: Frankfurter (ECB reference rates, ~30 currencies, updated each ECB working day).
-// Fallback: open.er-api.com (daily market rates, 160+ currencies).
+// ---------- live rates ----------
 let rateSeq = 0;
 const setMsg = (t, err) => { const m = $('rateMsg'); m.textContent = t; m.className = err ? 'err' : ''; };
 async function getJSON(url, ms = 8000) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
-  try { const r = await fetch(url, {signal: c.signal}); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  try { const r = await fetch(url, {signal: c.signal, cache: 'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
   finally { clearTimeout(t); }
 }
 async function fetchRate() {
-  const base = code('ccy'), quote = code('mcy');
-  if (!/^[A-Z]{3}$/.test(base) || !/^[A-Z]{3}$/.test(quote)) { setMsg('Enter two 3-letter currency codes first.', true); return; }
-  if (base === quote) { $('ref').value = 1; setMsg('Same currency: rate is 1.'); render(); return; }
+  const base = $('ccy').value, quote = $('mcy').value;
+  if (base === quote) { $('ref').value = 1; $('refsrc').value = 'Entered by hand'; setMsg('Same currency on both sides: rate is 1. DCC does not apply.'); render(); return; }
   const my = ++rateSeq;
   setMsg(`Fetching 1 ${base} → ${quote}…`);
   $('fetchRate').disabled = true;
   try {
     let rate = null, src = '', when = '';
-    try {
-      const j = await getJSON(`https://api.frankfurter.dev/v1/latest?base=${base}&symbols=${quote}`);
-      if (j && j.rates && isFinite(j.rates[quote])) { rate = +j.rates[quote]; src = 'ECB reference rate'; when = j.date; }
-    } catch (e) { /* fall through to the fallback */ }
-    if (rate == null) {
-      const j = await getJSON(`https://open.er-api.com/v6/latest/${base}`);
-      if (j && j.result === 'success' && j.rates && isFinite(j.rates[quote])) {
-        rate = +j.rates[quote]; src = 'market rate (open.er-api.com)'; when = (j.time_last_update_utc || '').replace(/ \+0000$/, ' UTC');
+    if (ECB.has(base) && ECB.has(quote)) {
+      for (const host of ['https://api.frankfurter.dev/v1', 'https://api.frankfurter.app']) {
+        try {
+          const j = await getJSON(`${host}/latest?base=${base}&symbols=${quote}`);
+          if (j && j.rates && Number.isFinite(+j.rates[quote])) { rate = +j.rates[quote]; src = 'ECB reference rate'; when = j.date; break; }
+        } catch (e) { /* try next */ }
       }
     }
-    if (my !== rateSeq) return; // a newer request has started
-    if (rate == null) { setMsg(`No free rate found for ${base}/${quote}. Enter it by hand.`, true); return; }
-    $('ref').value = rate >= 10 ? rate.toFixed(4) : rate.toPrecision(6);
+    if (rate == null) {
+      const j = await getJSON(`https://open.er-api.com/v6/latest/${base}`);
+      if (j && j.result === 'success' && j.rates && Number.isFinite(+j.rates[quote])) {
+        rate = +j.rates[quote]; src = 'Market rate (open.er-api.com)';
+        when = j.time_last_update_unix ? new Date(j.time_last_update_unix * 1000).toISOString().slice(0, 10) : '';
+      }
+    }
+    if (my !== rateSeq) return;
+    if (rate == null) { setMsg(`No free live rate for ${base}/${quote}. Type the rate in.`, true); return; }
+    $('ref').value = +rate.toPrecision(8);
     $('refsrc').value = src;
-    setMsg(`1 ${base} = ${rate >= 10 ? rate.toFixed(4) : rate.toPrecision(6)} ${quote} · ${src}${when ? ' · as of ' + when : ''}. Indicative only; your provider's wholesale rate will differ.`);
+    setMsg(`Live: 1 ${base} = ${rateFmt(rate)} ${quote} · ${src}${when ? ' · ' + when : ''}. Indicative; a provider's wholesale rate will differ.`);
     render();
   } catch (e) {
-    if (my === rateSeq) setMsg('Could not reach the rate services (offline or blocked here). Enter the rate by hand.', true);
+    if (my === rateSeq) setMsg('Could not reach the rate services. Check the connection, or type the rate in.', true);
   } finally {
     if (my === rateSeq) $('fetchRate').disabled = false;
   }
 }
-$('fetchRate').addEventListener('click', fetchRate);
-let curTimer;
-['mcy', 'ccy'].forEach((id) => $(id).addEventListener('input', () => {
-  clearTimeout(curTimer);
-  if ($('autoRate').checked && /^[A-Za-z]{3}$/.test($('mcy').value.trim()) && /^[A-Za-z]{3}$/.test($('ccy').value.trim())) curTimer = setTimeout(fetchRate, 500);
-}));
-$('presets').addEventListener('click', (e) => { if (e.target.closest('[data-p]') && $('autoRate').checked) fetchRate(); });
-$('ref').addEventListener('input', () => { if ($('rateMsg').textContent && !$('rateMsg').classList.contains('err')) setMsg('Rate edited by hand.'); });
 
+// ---------- share link (URL query) ----------
+let urlTimer;
+function saveToUrl() {
+  clearTimeout(urlTimer);
+  urlTimer = setTimeout(() => {
+    try {
+      const q = new URLSearchParams();
+      FIELDS.forEach((k) => { const el = $(k); if (el && String(el.value) !== String(DEFAULTS[k])) q.set(k, el.value); });
+      const s = q.toString();
+      history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
+    } catch (e) { /* sandboxed: no URL updates */ }
+  }, 250);
+}
+function shareUrl() {
+  const q = new URLSearchParams();
+  FIELDS.forEach((k) => { const el = $(k); if (el) q.set(k, el.value); });
+  return location.origin + location.pathname + '?' + q.toString();
+}
+function loadFromUrl() {
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return false; }
+  const obj = {}; FIELDS.forEach((k) => { if (q.has(k)) obj[k] = q.get(k); });
+  if (Object.keys(obj).length) { setFields(obj); return 'ref' in obj; }
+  return false;
+}
+
+// ---------- summary, toast, dialog ----------
+function summary() {
+  const r = compute();
+  return [
+    'DCC scenario',
+    `Purchase ${money2(r.amt, r.mcy)} by a ${r.ccy} cardholder; reference 1 ${r.ccy} = ${rateFmt(r.ref)} ${r.mcy} (${$('refsrc').value})`,
+    `DCC markup ${pct(r.mk)}: rate offered 1 ${r.ccy} = ${rateFmt(r.dccRate)} ${r.mcy}; shopper pays ${money2(r.dccHome, r.ccy)}`,
+    `Paying in ${r.mcy} with a ${pct(r.fee)} bank fee would cost ${money2(r.localPathHome, r.ccy)} (${$('tVerdict').textContent})`,
+    `Markup on this purchase ${money2(r.markupLocal, r.mcy)}; costs ${r.costBps} bps paid by ${$('costWho').selectedOptions[0].text}`,
+    ...r.parties.map((p) => `  ${p.name}: ${pct(p.share, 1)} of markup, net ${money2(p.net, r.mcy)} per purchase, ${money(p.net * r.scale, r.mcy, 0)} per month`),
+    `Monthly: ${money(r.vol, r.mcy, 0)} eligible × ${pct(r.acc, 1)} acceptance; total net ${money(r.netTotal * r.scale, r.mcy, 0)} per month, ${money(r.netTotal * r.scale * 12, r.mcy, 0)} per year`,
+    `Scenario link: ${shareUrl()}`
+  ].join('\n');
+}
+let toastT;
+function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 2200); }
+function showDialog(title, hint, text) { $('dlgTitle').textContent = title; $('dlgHint').textContent = hint; $('dlgText').value = text; $('dlg').hidden = false; $('dlgText').select(); }
+async function copy(text, what) {
+  try { await navigator.clipboard.writeText(text); toast(`${what} copied`); }
+  catch (e) { showDialog(`Copy ${what.toLowerCase()}`, 'Your browser blocked automatic copying. Select the text and copy it.', text); }
+}
+
+// ---------- events ----------
+const form = $('form');
+form.addEventListener('submit', (e) => e.preventDefault());
+form.addEventListener('input', (e) => { if (e.target.id === 'ref') { $('refsrc').value = 'Entered by hand'; setMsg('Rate entered by hand.'); } render(); });
+form.addEventListener('change', render);
+let curTimer;
+['mcy', 'ccy'].forEach((id) => $(id).addEventListener('change', () => { if ($('autoRate').checked) { clearTimeout(curTimer); curTimer = setTimeout(fetchRate, 150); } }));
+$('swapBtn').addEventListener('click', () => {
+  const a = $('mcy').value, b = $('ccy').value, ref = num('ref');
+  $('mcy').value = b; $('ccy').value = a;
+  if (ref > 0) { $('amt').value = +(num('amt') / ref).toFixed(2); $('ref').value = +(1 / ref).toPrecision(8); }
+  render();
+  if ($('autoRate').checked) fetchRate();
+});
+$('presets').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  setFields(PRESETS[b.dataset.p]);
+  $('refsrc').value = 'Entered by hand';
+  setMsg('Example rate loaded.');
+  render();
+  if ($('autoRate').checked) fetchRate();
+});
+$('fetchRate').addEventListener('click', fetchRate);
+$('shareBtn').addEventListener('click', () => copy(shareUrl(), 'Share link'));
+$('copyBtn').addEventListener('click', () => copy(summary(), 'Summary'));
+$('printBtn').addEventListener('click', () => { try { window.print(); } catch (e) { toast('Printing is blocked here'); } });
+$('resetBtn').addEventListener('click', () => { setFields(DEFAULTS); setMsg(''); render(); if ($('autoRate').checked) fetchRate(); });
+$('dlgClose').addEventListener('click', () => { $('dlg').hidden = true; });
+$('dlg').addEventListener('click', (e) => { if (e.target.id === 'dlg') $('dlg').hidden = true; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('dlg').hidden = true; });
+
+// ---------- start ----------
+setFields(DEFAULTS);
+const hadRate = loadFromUrl();
 render();
-if ($('autoRate').checked) fetchRate();
+if (hadRate) setMsg('Scenario loaded from the link. Click "Fetch live rate" to refresh the rate.');
+else if ($('autoRate').checked) fetchRate();
+})();
 </script>
 </body>
 </html>
