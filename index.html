@@ -52,6 +52,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .choice .small{font-size:12px;color:var(--muted);margin-top:4px}
 .receipt{font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:12px;margin-top:12px;white-space:pre-wrap}
 tr.cur td{background:var(--accent-soft);font-weight:600}
+.ratebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 6px}
+.ratebar label{flex-direction:row;align-items:center;gap:6px;font-size:12.5px}
+.ratebar input[type=checkbox]{width:auto}
+#rateMsg{font-size:12px;color:var(--muted);margin:0 0 12px;min-height:1em}
+#rateMsg.err{color:var(--bad)}
 .foot{font-size:12px;color:var(--muted);margin-top:24px;line-height:1.5}
 .copyrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #copyMsg{font-size:12.5px;color:var(--muted)}
@@ -60,7 +65,7 @@ tr.cur td{background:var(--accent-soft);font-weight:600}
 <body>
 <div class="wrap">
 <h1>DCC markup & commission calculator</h1>
-<p class="lede">Work out what a DCC transaction costs the shopper, how the markup splits between the merchant, Global Payments and the DCC provider, and what that adds up to per month. Every number updates as you type. Rates in the presets are illustrative: replace them with today's reference rate.</p>
+<p class="lede">Work out what a DCC transaction costs the shopper, how the markup splits between the merchant, Global Payments and the DCC provider, and what that adds up to per month. Every number updates as you type. Reference rates can be fetched live (ECB reference rates, with a market-rate fallback for other currencies) or typed in.</p>
 
 <div class="grid">
 <form class="card" id="form" autocomplete="off">
@@ -84,8 +89,13 @@ tr.cur td{background:var(--accent-soft);font-weight:600}
 <label>Purchase amount (local)<input id="amt" type="number" min="0" step="0.01" value="2000"></label>
 <label><span>Reference rate: 1 <span data-t="ccy">USD</span> = ? <span data-t="mcy">MXN</span></span><input id="ref" type="number" min="0" step="0.0001" value="18.00"></label>
 </div>
+<div class="ratebar">
+<button type="button" class="btn" id="fetchRate">Fetch live rate</button>
+<label><input type="checkbox" id="autoRate" checked> Auto-fetch when currencies change</label>
+</div>
+<p id="rateMsg" aria-live="polite"></p>
 <div class="row">
-<label>Reference rate source<select id="refsrc"><option>mid-market rate</option><option>ECB reference rate</option><option>Visa rate</option><option>Mastercard rate</option><option>wholesale rate</option></select></label>
+<label>Reference rate source<select id="refsrc"><option>mid-market rate</option><option>ECB reference rate</option><option>market rate (open.er-api.com)</option><option>Visa rate</option><option>Mastercard rate</option><option>wholesale rate</option></select></label>
 <label>DCC markup over reference (%)<input id="mk" type="number" min="0" step="0.05" value="4"></label>
 </div>
 </fieldset>
@@ -343,7 +353,58 @@ $('copyBtn').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(summary()); $('copyMsg').textContent = 'Copied.'; }
   catch (e) { $('copyMsg').textContent = 'Copy is blocked here; select the text below instead.'; const pre = document.createElement('pre'); pre.className = 'receipt'; pre.textContent = summary(); $('copyMsg').after(pre); }
 });
+// ---- Live reference rates ----
+// 1st choice: Frankfurter (ECB reference rates, ~30 currencies, updated each ECB working day).
+// Fallback: open.er-api.com (daily market rates, 160+ currencies).
+let rateSeq = 0;
+const setMsg = (t, err) => { const m = $('rateMsg'); m.textContent = t; m.className = err ? 'err' : ''; };
+async function getJSON(url, ms = 8000) {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(url, {signal: c.signal}); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function fetchRate() {
+  const base = code('ccy'), quote = code('mcy');
+  if (!/^[A-Z]{3}$/.test(base) || !/^[A-Z]{3}$/.test(quote)) { setMsg('Enter two 3-letter currency codes first.', true); return; }
+  if (base === quote) { $('ref').value = 1; setMsg('Same currency: rate is 1.'); render(); return; }
+  const my = ++rateSeq;
+  setMsg(`Fetching 1 ${base} → ${quote}…`);
+  $('fetchRate').disabled = true;
+  try {
+    let rate = null, src = '', when = '';
+    try {
+      const j = await getJSON(`https://api.frankfurter.dev/v1/latest?base=${base}&symbols=${quote}`);
+      if (j && j.rates && isFinite(j.rates[quote])) { rate = +j.rates[quote]; src = 'ECB reference rate'; when = j.date; }
+    } catch (e) { /* fall through to the fallback */ }
+    if (rate == null) {
+      const j = await getJSON(`https://open.er-api.com/v6/latest/${base}`);
+      if (j && j.result === 'success' && j.rates && isFinite(j.rates[quote])) {
+        rate = +j.rates[quote]; src = 'market rate (open.er-api.com)'; when = (j.time_last_update_utc || '').replace(/ \+0000$/, ' UTC');
+      }
+    }
+    if (my !== rateSeq) return; // a newer request has started
+    if (rate == null) { setMsg(`No free rate found for ${base}/${quote}. Enter it by hand.`, true); return; }
+    $('ref').value = rate >= 10 ? rate.toFixed(4) : rate.toPrecision(6);
+    $('refsrc').value = src;
+    setMsg(`1 ${base} = ${rate >= 10 ? rate.toFixed(4) : rate.toPrecision(6)} ${quote} · ${src}${when ? ' · as of ' + when : ''}. Indicative only; your provider's wholesale rate will differ.`);
+    render();
+  } catch (e) {
+    if (my === rateSeq) setMsg('Could not reach the rate services (offline or blocked here). Enter the rate by hand.', true);
+  } finally {
+    if (my === rateSeq) $('fetchRate').disabled = false;
+  }
+}
+$('fetchRate').addEventListener('click', fetchRate);
+let curTimer;
+['mcy', 'ccy'].forEach((id) => $(id).addEventListener('input', () => {
+  clearTimeout(curTimer);
+  if ($('autoRate').checked && /^[A-Za-z]{3}$/.test($('mcy').value.trim()) && /^[A-Za-z]{3}$/.test($('ccy').value.trim())) curTimer = setTimeout(fetchRate, 500);
+}));
+$('presets').addEventListener('click', (e) => { if (e.target.closest('[data-p]') && $('autoRate').checked) fetchRate(); });
+$('ref').addEventListener('input', () => { if ($('rateMsg').textContent && !$('rateMsg').classList.contains('err')) setMsg('Rate edited by hand.'); });
+
 render();
+if ($('autoRate').checked) fetchRate();
 </script>
 </body>
 </html>

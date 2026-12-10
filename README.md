@@ -8,4 +8,4 @@ A single-page calculator for dynamic currency conversion (DCC):
 - Split of the DCC markup between the merchant, Global Payments and the DCC provider, with scheme/processing costs borne by any party or passed to the cardholder
 - Monthly and annual revenue projection, and a markup sensitivity table
 
-Preset exchange rates are illustrative; enter the current reference rate before relying on results. No data leaves the browser.
+Reference rates can be fetched live: ECB reference rates from the free Frankfurter API (about 30 currencies), with a fallback to open.er-api.com for other currencies. Rates are indicative, not a provider's wholesale DCC rate. Nothing you type is sent anywhere; the page only requests the currency pair's rate.
