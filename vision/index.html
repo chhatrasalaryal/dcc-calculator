@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCC · The Moment of Choice</title>
+<meta name="description" content="An interactive product story on dynamic currency conversion (DCC): the checkout moment, where the money goes, the markup sweet spot, and a vision for a DCC intelligence platform.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f;--bg2:#0c111b;--panel:rgba(255,255,255,.04);--panel2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.18);
+  --ink:#eef1f7;--muted:#9aa3b5;--dim:#6b7386;
+  --gold:#f5c46b;--teal:#4fd1c5;--blue:#6aa8ff;--violet:#a98bff;--rose:#ff7a8a;--green:#5ee0a0;
+  --serif:"Instrument Serif",Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:hidden}
+body.present{scroll-snap-type:y proximity}
+::selection{background:var(--gold);color:#111}
+a{color:var(--gold)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* background */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.glow{position:fixed;width:60vw;height:60vw;border-radius:50%;filter:blur(120px);opacity:.18;z-index:0;pointer-events:none}
+.glow.a{background:var(--blue);top:-25vw;left:-15vw}
+.glow.b{background:var(--violet);bottom:-30vw;right:-20vw;opacity:.14}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;background:linear-gradient(to bottom,rgba(7,9,15,.85),rgba(7,9,15,0));backdrop-filter:blur(2px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.02em;font-size:14px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:conic-gradient(var(--gold),var(--teal),var(--violet),var(--gold));box-shadow:0 0 14px var(--gold)}
+.brand small{color:var(--muted);font-weight:400}
+.navr{display:flex;align-items:center;gap:8px}
+.pill{border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:13px;text-decoration:none;white-space:nowrap;transition:.2s}
+.pill:hover{border-color:var(--gold);color:var(--gold)}
+.pill.gold{background:var(--gold);color:#16120a;border-color:var(--gold);font-weight:600}
+.pill.gold:hover{color:#16120a;filter:brightness(1.08)}
+.dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:10px}
+.dots a{width:9px;height:9px;border-radius:50%;background:var(--line2);display:block;position:relative;transition:.25s}
+.dots a.on{background:var(--gold);transform:scale(1.35);box-shadow:0 0 10px var(--gold)}
+.dots a span{position:absolute;right:18px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:12px;color:var(--muted);opacity:0;pointer-events:none;transition:.2s;background:var(--bg2);padding:3px 8px;border-radius:6px;border:1px solid var(--line)}
+.dots a:hover span{opacity:1}
+.progress{position:fixed;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--gold),var(--rose));z-index:60;width:0;transition:width .15s}
+.counter{position:fixed;left:14px;bottom:12px;z-index:40;font:12px var(--mono);color:var(--dim);background:rgba(7,9,15,.8);padding:4px 8px;border-radius:8px}
+.counter kbd{font:11px var(--mono);border:1px solid var(--line2);border-radius:4px;padding:1px 5px;color:var(--muted)}
+
+/* sections */
+section{position:relative;z-index:1;min-height:100vh;padding:96px 7vw 64px;display:flex;flex-direction:column;justify-content:center;scroll-snap-align:start}
+.inner{max-width:1200px;margin:0 auto;width:100%}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold)}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(48px,8.4vw,124px);line-height:.95}
+h2{font-size:clamp(36px,5vw,68px);line-height:1.02;margin-bottom:18px}
+h1 em,h2 em{font-style:italic;background:linear-gradient(90deg,var(--gold),#ffd9a0 40%,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+h3{font-size:18px;margin:0 0 6px;font-weight:600}
+.lede{font-size:clamp(17px,1.6vw,21px);color:var(--muted);max-width:44em;margin:0 0 28px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.mono{font-family:var(--mono)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;backdrop-filter:blur(6px)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+/* hero */
+#hero .inner{display:grid;grid-template-columns:1.25fr .9fr;gap:48px;align-items:center}
+.hero-q{font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.2vw,30px);color:var(--ink);opacity:.9;margin:26px 0 30px;max-width:24em}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px}
+.ticker{margin-top:44px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;position:relative;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker .track{display:inline-block;padding:12px 0;animation:tick 48s linear infinite;font:13px var(--mono);color:var(--muted)}
+.ticker .track span{margin-right:38px}
+.ticker b{color:var(--ink);font-weight:600}
+.ticker i{font-style:normal;color:var(--teal)}
+@keyframes tick{to{transform:translateX(-50%)}}
+.ratesrc{font:11px var(--mono);color:var(--dim);margin-top:8px}
+
+/* the card visual */
+.cardvis{perspective:1200px;display:flex;justify-content:center}
+.ccard{width:min(420px,90%);aspect-ratio:1.586;border-radius:22px;position:relative;transform-style:preserve-3d;transform:rotateY(-18deg) rotateX(10deg);animation:float 7s ease-in-out infinite;background:linear-gradient(135deg,#1b2235 0%,#2a1f45 45%,#13314a 100%);border:1px solid rgba(255,255,255,.16);box-shadow:0 40px 80px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.15);overflow:hidden;padding:26px;display:flex;flex-direction:column;justify-content:space-between}
+.ccard::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.14) 50%,transparent 60%);animation:sheen 5s ease-in-out infinite}
+@keyframes sheen{0%{transform:translateX(-40%)}60%,100%{transform:translateX(40%)}}
+@keyframes float{0%,100%{transform:rotateY(-18deg) rotateX(10deg) translateY(0)}50%{transform:rotateY(-10deg) rotateX(6deg) translateY(-14px)}}
+.chip{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#e9c77b,#a8823b);position:relative}
+.chip::before{content:"";position:absolute;inset:7px 10px;border:1px solid rgba(0,0,0,.25);border-radius:3px}
+.ccard .num{font:500 20px var(--mono);letter-spacing:.14em;color:#e6e9f2}
+.ccard .row{display:flex;justify-content:space-between;align-items:flex-end;font:11px var(--mono);color:#aab3c7;letter-spacing:.1em}
+.ccard .ccy{font:600 30px var(--serif);color:var(--gold);letter-spacing:0}
+.orbit{position:absolute;inset:0;pointer-events:none}
+
+/* problem section */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.frame{padding:26px;border-radius:20px;background:var(--panel);border:1px solid var(--line);position:relative;overflow:hidden}
+.frame .n{font:600 12px var(--mono);color:var(--gold);letter-spacing:.1em}
+.frame .big{font-family:var(--serif);font-size:44px;line-height:1;margin:12px 0 10px}
+.frame p{color:var(--muted);margin:0;font-size:15px}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:26px}
+.stat{border-left:2px solid var(--gold);padding:4px 0 4px 16px}
+.stat .v{font-family:var(--serif);font-size:40px;line-height:1.05}
+.stat .l{font-size:13px;color:var(--muted)}
+
+/* simulator */
+.sim{display:grid;grid-template-columns:330px 1fr;gap:28px;align-items:start}
+.ctrl label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px;letter-spacing:.03em}
+.ctrl .f{margin-bottom:16px}
+.ctrl select,.ctrl input[type=number]{width:100%;background:rgba(255,255,255,.05);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:9px 11px}
+.ctrl select option{background:#121826}
+.two-c{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--gold) var(--p,50%),rgba(255,255,255,.12) var(--p,50%));outline:none;margin:10px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--gold);box-shadow:0 0 12px rgba(245,196,107,.6);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--gold);cursor:pointer}
+.rv{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted)}
+.rv b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipb{border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:999px;padding:5px 11px;font-size:12.5px;transition:.2s}
+.chipb:hover,.chipb.on{border-color:var(--gold);color:var(--gold);background:rgba(245,196,107,.08)}
+
+.stage{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:center}
+.terminal{background:linear-gradient(160deg,#20242f,#11141b);border-radius:34px;padding:18px 16px 26px;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.1)}
+.screen{background:#f4f1ea;color:#1a1a1a;border-radius:16px;padding:16px 14px;min-height:330px;display:flex;flex-direction:column;font-family:var(--sans)}
+.screen .hd{display:flex;justify-content:space-between;font:10px var(--mono);color:#6c675d;letter-spacing:.08em}
+.screen .ttl{font-size:13px;color:#4a463f;margin:12px 0 2px}
+.screen .amt{font:600 26px var(--sans);letter-spacing:-.01em}
+.screen .q{font-weight:600;font-size:14px;margin:12px 0 8px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid #d6d0c3;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;transition:.2s;color:#1a1a1a}
+.opt:hover{border-color:#1a1a1a;transform:translateY(-1px)}
+.opt.sel{border-color:#0d7a55;background:#e9f7f0}
+.opt .a{font:600 18px var(--sans)}
+.opt .b{font-size:11px;color:#6c675d;margin-top:2px;line-height:1.35}
+.screen .fine{font-size:10px;color:#7d776b;margin-top:auto;line-height:1.35}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.keys span{height:22px;border-radius:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06)}
+.keys span.g{background:#1f8a5b}.keys span.r{background:#b8433c}.keys span.y{background:#c99b2e}
+
+.outcome{display:flex;flex-direction:column;gap:16px}
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vs{border-radius:16px;padding:16px;border:1px solid var(--line);background:var(--panel);transition:.3s}
+.vs.pick{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 40px -10px rgba(245,196,107,.35)}
+.vs .t{font:600 11px var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.vs .v{font-family:var(--serif);font-size:34px;line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.vs .s{font-size:12.5px;color:var(--muted)}
+.verdict{border-radius:14px;padding:13px 16px;font-size:14.5px;border:1px solid}
+.verdict.good{border-color:rgba(94,224,160,.4);background:rgba(94,224,160,.07);color:#bff3d8}
+.verdict.bad{border-color:rgba(255,122,138,.45);background:rgba(255,122,138,.07);color:#ffd0d6}
+.verdict.eq{border-color:rgba(245,196,107,.45);background:rgba(245,196,107,.07);color:#ffe7b8}
+
+/* flow */
+.flow svg{width:100%;height:auto;display:block;overflow:visible}
+.flowlegend{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.fl{border-radius:14px;padding:12px 14px;background:var(--panel);border:1px solid var(--line)}
+.fl .k{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.fl .k i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.fl .v{font-family:var(--serif);font-size:28px;font-variant-numeric:tabular-nums}
+.fl .s{font:11.5px var(--mono);color:var(--dim)}
+.dash{stroke-dasharray:6 10;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-32}}
+
+/* sweet spot */
+.sweet{display:grid;grid-template-columns:1fr 320px;gap:28px;align-items:start}
+.chartbox{position:relative}
+.chartbox svg{width:100%;height:auto;display:block}
+.chartbox text{font-family:var(--mono);font-size:11px;fill:var(--dim)}
+.kpis{display:flex;flex-direction:column;gap:12px}
+.kpi{border-radius:16px;padding:16px;background:var(--panel);border:1px solid var(--line)}
+.kpi .v{font-family:var(--serif);font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12.5px;color:var(--muted)}
+.kpi.hl{border-color:rgba(79,209,197,.5);background:rgba(79,209,197,.06)}
+.kpi.hl2{border-color:rgba(245,196,107,.5);background:rgba(245,196,107,.06)}
+.tip{position:absolute;pointer-events:none;background:#0f1522;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:12px var(--mono);color:var(--ink);opacity:0;transition:opacity .15s;white-space:nowrap;z-index:5}
+
+/* corridors */
+.corr{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.co{border-radius:18px;padding:18px;background:var(--panel);border:1px solid var(--line);cursor:pointer;transition:.25s;text-align:left;color:var(--ink)}
+.co:hover{transform:translateY(-3px);border-color:var(--gold)}
+.co .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.co .flags{font-size:24px;letter-spacing:4px}
+.co .tag{font:600 10.5px var(--mono);letter-spacing:.1em;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.co .tag.hot{color:var(--gold);border-color:rgba(245,196,107,.5)}
+.co .nm{font-weight:600;margin-bottom:2px}
+.co .ds{font-size:13px;color:var(--muted);margin-bottom:12px;min-height:2.6em}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--teal),var(--gold));width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.co .meta{display:flex;justify-content:space-between;font:11.5px var(--mono);color:var(--dim);margin-top:8px}
+
+/* sizing */
+.size{display:grid;grid-template-columns:1fr 1.2fr;gap:30px;align-items:center}
+.mega{font-family:var(--serif);font-size:clamp(56px,8vw,120px);line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.split3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+
+/* platform */
+.arch{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;position:relative;margin:10px 0 26px}
+.node{border-radius:16px;padding:16px 14px;background:var(--panel);border:1px solid var(--line);position:relative;min-height:170px}
+.node .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:18px;margin-bottom:12px;background:rgba(255,255,255,.06);border:1px solid var(--line2)}
+.node h3{font-size:15px}
+.node p{font-size:12.5px;color:var(--muted);margin:0}
+.node .ai{position:absolute;top:12px;right:12px;font:600 9.5px var(--mono);letter-spacing:.12em;color:var(--violet);border:1px solid rgba(169,139,255,.5);border-radius:999px;padding:2px 7px}
+.node:not(:last-child)::after{content:"";position:absolute;right:-12px;top:50%;width:12px;height:2px;background:linear-gradient(90deg,var(--gold),transparent)}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pl{border-radius:18px;padding:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01))}
+.pl .n{font-family:var(--serif);font-size:42px;color:var(--gold);line-height:1}
+.pl h3{margin-top:8px}
+.pl p{font-size:13.5px;color:var(--muted);margin:0}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.lane{border-radius:20px;padding:20px;border:1px solid var(--line);background:var(--panel)}
+.lane .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.lane .h b{font-family:var(--serif);font-size:32px;font-weight:400}
+.lane .h span{font:11px var(--mono);color:var(--dim)}
+.lane ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.lane li{font-size:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.lane li small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.lane.now{border-color:rgba(94,224,160,.4)} .lane.now b{color:var(--green)}
+.lane.next b{color:var(--gold)} .lane.later b{color:var(--violet)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.mt{border-radius:16px;padding:16px;border:1px solid var(--line);background:var(--panel)}
+.mt .t{font:600 10.5px var(--mono);letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.mt .h{font-weight:600;margin:6px 0 4px}
+.mt p{margin:0;font-size:13px;color:var(--muted)}
+.ns{border-radius:20px;padding:22px 26px;margin-top:22px;border:1px solid rgba(245,196,107,.45);background:radial-gradient(circle at 0 0,rgba(245,196,107,.14),transparent 60%),var(--panel);display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ns .t{font:600 11px var(--mono);letter-spacing:.16em;color:var(--gold)}
+.ns .q{font-family:var(--serif);font-size:clamp(22px,2.4vw,32px);line-height:1.15}
+
+/* guardrails */
+.guard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.gd{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--muted);border-radius:14px;padding:14px;border:1px solid var(--line);background:var(--panel)}
+.gd b{color:var(--ink);display:block;margin-bottom:2px}
+.gd .ok{color:var(--green);font-weight:700}
+
+/* close */
+#close{text-align:center}
+#close h1{font-size:clamp(44px,7vw,104px)}
+#close .lede{margin:22px auto 34px}
+.foot{position:relative;z-index:1;text-align:center;padding:30px 20px 60px;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line)}
+
+/* responsive */
+@media (max-width:1100px){
+  #hero .inner,.sim,.sweet,.size{grid-template-columns:1fr}
+  .stage{grid-template-columns:1fr}
+  .terminal{max-width:320px;margin:0 auto}
+  .arch{grid-template-columns:repeat(2,1fr)} .node::after{display:none}
+  .pillars,.metrics,.guard{grid-template-columns:repeat(2,1fr)}
+  .corr{grid-template-columns:repeat(2,1fr)}
+  .dots{display:none}
+}
+@media (max-width:700px){
+  section{padding:96px 20px 64px}
+  .three,.road,.corr,.pillars,.metrics,.guard,.arch,.flowlegend,.split3{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:1fr 1fr}
+  .versus{grid-template-columns:1fr}
+  .nav .hide-s{display:none}
+  .counter{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media print{.nav,.dots,.progress,.counter,#stars,.glow{display:none}section{min-height:auto;page-break-after:always}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="glow a"></div><div class="glow b"></div>
+
+<nav class="nav" aria-label="Main">
+  <div class="brand"><span class="dot"></span>DCC <small class="hide-s">· Global Payments product story</small></div>
+  <div class="navr">
+    <a class="pill hide-s" href="../">Open the calculator</a>
+    <button class="pill gold" id="presentBtn" type="button" title="Full screen, one section per slide (P)">▶ Present</button>
+  </div>
+</nav>
+<div class="dots" id="dots"></div>
+<div class="progress" id="progress"></div>
+<div class="counter" id="counter"><span id="cnum">01</span> / <span id="ctot">09</span> &nbsp; <kbd>←</kbd> <kbd>→</kbd> to move · <kbd>P</kbd> present</div>
+
+<!-- 1 HERO -->
+<section id="hero" data-title="The question">
+  <div class="inner">
+    <div>
+      <div class="eyebrow reveal">Dynamic Currency Conversion</div>
+      <h1 class="reveal d1">The moment<br>of <em>choice.</em></h1>
+      <p class="hero-q reveal d2">Every cross-border card payment ends with one quiet question on a terminal screen: <span style="color:var(--gold)">“Pay in your currency, or ours?”</span></p>
+      <p class="lede reveal d3" style="margin-bottom:22px">This is a product story about that question: what the shopper sees, where the money goes, how to price it, and what DCC becomes when we treat it as a product rather than a rate.</p>
+      <div class="hero-cta reveal d4">
+        <a class="pill gold" href="#moment">Walk the checkout →</a>
+        <a class="pill" href="#platform">Jump to the vision</a>
+      </div>
+    </div>
+    <div class="cardvis reveal d2">
+      <div class="ccard" aria-hidden="true">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1">
+          <div class="chip"></div>
+          <div class="ccy" id="heroCcy">USD</div>
+        </div>
+        <div class="num" style="position:relative;z-index:1">4242 •••• •••• 2026</div>
+        <div class="row" style="position:relative;z-index:1"><span>CARDHOLDER<br><b style="color:#e6e9f2;font-weight:500">A. TRAVELLER</b></span><span>HOME CCY<br><b style="color:#e6e9f2;font-weight:500" id="heroPair">USD → MXN</b></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="inner">
+    <div class="ticker" aria-label="Live reference rates"><div class="track" id="ticker">Loading live reference rates…</div></div>
+    <div class="ratesrc" id="rateSrc">Reference rates: loading…</div>
+  </div>
+</section>
+
+<!-- 2 WHY -->
+<section id="why" data-title="Why it matters">
+  <div class="inner">
+    <div class="eyebrow reveal">Why it matters</div>
+    <h2 class="reveal d1">A tiny screen.<br>A <em>big</em> decision.</h2>
+    <p class="lede reveal d2">DCC converts the purchase into the cardholder's home currency at the point of sale. The shopper gets certainty; the business earns a margin on the conversion. Whether that's a good deal depends on one comparison the shopper rarely gets to see.</p>
+    <div class="three">
+      <div class="frame reveal d1"><div class="n">01 · THE SHOPPER</div><div class="big">Certainty</div><p>They see the exact amount their statement will show, in a currency they understand, at the moment they pay.</p></div>
+      <div class="frame reveal d2"><div class="n">02 · THE BUSINESS</div><div class="big">Margin</div><p>The conversion carries a markup over a reference rate, which is shared between the merchant, the acquirer or payments team, and the DCC provider.</p></div>
+      <div class="frame reveal d3"><div class="n">03 · THE CATCH</div><div class="big">Trust</div><p>If the markup is higher than the card's own foreign-transaction fee, the shopper pays more for that certainty. Price it badly and you trade margin for complaints.</p></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat reveal d1"><div class="v">2</div><div class="l">options the scheme rules require us to show: local or home currency, with a free choice</div></div>
+      <div class="stat reveal d2"><div class="v">3</div><div class="l">parties sharing the markup: merchant, payments team, DCC provider</div></div>
+      <div class="stat reveal d3"><div class="v">1</div><div class="l">number that decides acceptance: the markup versus the shopper's bank fee</div></div>
+      <div class="stat reveal d4"><div class="v">0</div><div class="l">tolerance for pre-selected currency: the choice must stay the shopper's</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 MOMENT (simulator) -->
+<section id="moment" data-title="The checkout">
+  <div class="inner">
+    <div class="eyebrow reveal">Live simulation</div>
+    <h2 class="reveal d1">Stand at the <em>checkout.</em></h2>
+    <p class="lede reveal d2" style="margin-bottom:20px">Pick a traveller, a basket and a markup. The terminal shows exactly what they would see. Tap an option to make the choice.</p>
+    <div class="sim">
+      <div class="ctrl card reveal d1">
+        <div class="f"><label>Quick corridors</label><div class="chips" id="presetChips"></div></div>
+        <div class="two-c f">
+          <div><label for="ccy">Card currency</label><select id="ccy"></select></div>
+          <div><label for="mcy">Store currency</label><select id="mcy"></select></div>
+        </div>
+        <div class="f"><label for="amt">Basket in store currency</label>
+          <input type="range" id="amt" min="100" max="20000" step="50">
+          <div class="rv"><span>Basket</span><b id="amtV"></b></div></div>
+        <div class="f"><label for="mk">DCC markup over reference</label>
+          <input type="range" id="mk" min="0" max="10" step="0.05">
+          <div class="rv"><span>Markup</span><b id="mkV"></b></div></div>
+        <div class="f" style="margin-bottom:4px"><label for="fee">Shopper's bank foreign-transaction fee</label>
+          <input type="range" id="fee" min="0" max="5" step="0.05">
+          <div class="rv"><span>Bank fee</span><b id="feeV"></b></div></div>
+      </div>
+      <div class="stage">
+        <div class="terminal reveal d2" aria-label="Payment terminal">
+          <div class="screen">
+            <div class="hd"><span>CARD PRESENT</span><span id="tClock">12:00</span></div>
+            <div class="ttl">Purchase total</div>
+            <div class="amt" id="tAmt">—</div>
+            <div class="q">Choose your payment currency</div>
+            <button class="opt" id="optHome" type="button"><div class="a" id="oHomeA">—</div><div class="b" id="oHomeB">—</div></button>
+            <button class="opt" id="optLocal" type="button"><div class="a" id="oLocA">—</div><div class="b">Your card issuer converts it; their rate and fees apply.</div></button>
+            <div class="fine" id="tFine">—</div>
+          </div>
+          <div class="keys"><span class="r"></span><span class="y"></span><span class="g"></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="outcome reveal d3">
+          <div class="versus">
+            <div class="vs" id="vsHome"><div class="t">Pay in home currency (DCC)</div><div class="v" id="vHome">—</div><div class="s" id="vHomeS">—</div></div>
+            <div class="vs" id="vsLocal"><div class="t">Pay in store currency + bank fee</div><div class="v" id="vLocal">—</div><div class="s" id="vLocalS">—</div></div>
+          </div>
+          <div class="verdict" id="verdict">—</div>
+          <div class="flow card" style="padding:18px 18px 14px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h3>Where the markup goes</h3><span class="muted mono" style="font-size:11px" id="flowNote"></span></div>
+            <svg id="flowSvg" viewBox="0 0 480 196" role="img" aria-label="Markup split flow"></svg>
+            <div class="flowlegend" id="flowLegend"></div>
+            <div class="two-c" style="margin-top:12px">
+              <div><label class="small muted" for="shM">Merchant share <b id="shMV" class="mono" style="color:var(--ink)"></b></label><input type="range" id="shM" min="0" max="100" step="1"></div>
+              <div><label class="small muted" for="shG">Global Payments share <b id="shGV" class="mono" style="color:var(--ink)"></b></label><input type="range" id="shG" min="0" max="100" step="1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 SWEET SPOT -->
+<section id="sweet" data-title="The sweet spot">
+  <div class="inner">
+    <div class="eyebrow reveal">Pricing</div>
+    <h2 class="reveal d1">More markup is not<br>more <em>money.</em></h2>
+    <p class="lede reveal d2">Every extra point of markup earns more per transaction, but fewer shoppers say yes. Revenue rises, peaks, then falls. And past the shopper's bank fee, every “yes” is a shopper who paid more than they had to.</p>
+    <div class="sweet">
+      <div class="card chartbox reveal d1" id="sweetBox">
+        <svg id="sweetSvg" viewBox="0 0 760 340" role="img" aria-label="Monthly net revenue by markup"></svg>
+        <div class="tip" id="sweetTip"></div>
+        <div class="two-c" style="margin-top:8px">
+          <div><label class="small muted" for="acc0">Opt-in at 3% markup <b id="acc0V" class="mono" style="color:var(--ink)"></b></label><input type="range" id="acc0" min="5" max="80" step="1"></div>
+          <div><label class="small muted" for="el">Opt-in lost per +1% markup <b id="elV" class="mono" style="color:var(--ink)"></b></label><input type="range" id="el" min="0" max="15" step="0.5"></div>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi reveal d1"><div class="l">Your markup today</div><div class="v" id="kNow">—</div><div class="l" id="kNowS">—</div></div>
+        <div class="kpi hl2 reveal d2"><div class="l">Revenue-maximising markup</div><div class="v" id="kMax">—</div><div class="l" id="kMaxS">—</div></div>
+        <div class="kpi hl reveal d3"><div class="l">Trust-adjusted optimum (never above bank fee)</div><div class="v" id="kTrust">—</div><div class="l" id="kTrustS">—</div></div>
+        <p class="small muted reveal d4" style="margin:2px 4px">Curve uses the simulator's markup, bank fee and shares, and the monthly volume from the sizing slide. Opt-in model is linear and illustrative; replace with measured elasticity per corridor.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 CORRIDORS -->
+<section id="corridors" data-title="Corridors">
+  <div class="inner">
+    <div class="eyebrow reveal">Where to play</div>
+    <h2 class="reveal d1">Not every corridor<br>behaves the <em>same.</em></h2>
+    <p class="lede reveal d2">Opt-in depends on who is travelling, which card they hold and what their bank charges. A single global markup leaves money on the table in some corridors and burns trust in others. Tap a corridor to load it into the checkout.</p>
+    <div class="corr" id="corrGrid"></div>
+    <p class="small muted reveal" style="margin-top:14px">Opt-in, ticket and fee figures are illustrative placeholders for discussion, to be replaced with our own transaction data.</p>
+  </div>
+</section>
+
+<!-- 6 SIZING -->
+<section id="sizing" data-title="The prize">
+  <div class="inner">
+    <div class="eyebrow reveal">Opportunity sizing</div>
+    <h2 class="reveal d1">What it's <em>worth.</em></h2>
+    <div class="size">
+      <div class="reveal d2">
+        <p class="lede">Set the monthly card-present spend from foreign cards. Everything else comes from the checkout and pricing slides.</p>
+        <label class="small muted" for="vol">Eligible foreign-card volume per month (store currency)</label>
+        <input type="range" id="vol" min="0" max="100" step="1">
+        <div class="rv"><span>Monthly eligible volume</span><b id="volV"></b></div>
+        <div class="card" style="margin-top:18px;padding:16px">
+          <div class="rv" style="margin-bottom:6px"><span>Opt-in at current markup</span><b id="szAcc"></b></div>
+          <div class="rv" style="margin-bottom:6px"><span>DCC volume per year</span><b id="szDcc"></b></div>
+          <div class="rv"><span>Markup</span><b id="szMk"></b></div>
+        </div>
+      </div>
+      <div class="reveal d3">
+        <div class="small muted mono" style="letter-spacing:.12em">TOTAL MARKUP REVENUE · PER YEAR</div>
+        <div class="mega" id="szTotal">—</div>
+        <div class="split3" id="szSplit"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 PLATFORM -->
+<section id="platform" data-title="The vision">
+  <div class="inner">
+    <div class="eyebrow reveal">Product vision</div>
+    <h2 class="reveal d1">From a rate to a<br>DCC <em>intelligence</em> platform.</h2>
+    <p class="lede reveal d2">Today DCC is a rate and a revenue line. The opportunity is to run it as a product: decide when and how to offer it, price it per corridor, prove it is fair, and reconcile every cent automatically.</p>
+    <div class="arch">
+      <div class="node reveal d1"><div class="ic">⇄</div><h3>Rate engine</h3><p>Wholesale and ECB reference rates, refreshed intraday, locked per transaction with an audit trail.</p></div>
+      <div class="node reveal d2"><span class="ai">AI</span><div class="ic">◎</div><h3>Offer decisioning</h3><p>Propensity model per corridor, card type and ticket size: offer DCC where shoppers want it.</p></div>
+      <div class="node reveal d3"><div class="ic">▣</div><h3>Transparent checkout</h3><p>Both amounts, the markup and an honest bank-fee comparison on the screen and receipt.</p></div>
+      <div class="node reveal d4"><span class="ai">AI</span><div class="ic">✓</div><h3>Reconciliation agent</h3><p>Real-time match of DCC settlement against provider files, root cause for every gap, alerts before close.</p></div>
+      <div class="node reveal d4"><div class="ic">▤</div><h3>Insight layer</h3><p>Opt-in, revenue share and complaint signals by corridor, store and terminal, self-serve.</p></div>
+    </div>
+    <div class="pillars">
+      <div class="pl reveal d1"><div class="n">i.</div><h3>Transparent by design</h3><p>Show the comparison, don't hide it. Trust is the long-term revenue driver.</p></div>
+      <div class="pl reveal d2"><div class="n">ii.</div><h3>Priced per corridor</h3><p>Markup set from measured elasticity, capped by a trust guardrail, not one global number.</p></div>
+      <div class="pl reveal d3"><div class="n">iii.</div><h3>Reconciled to the cent</h3><p>Every DCC transaction tied from authorisation to provider settlement and revenue share.</p></div>
+      <div class="pl reveal d4"><div class="n">iv.</div><h3>Compliant by default</h3><p>Scheme and regional disclosure rules encoded in the product, not in a policy PDF.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ROADMAP -->
+<section id="roadmap" data-title="Roadmap & metrics">
+  <div class="inner">
+    <div class="eyebrow reveal">How we get there</div>
+    <h2 class="reveal d1">Now, next, <em>later.</em></h2>
+    <div class="road">
+      <div class="lane now reveal d1"><div class="h"><b>Now</b><span>0–3 months</span></div><ul>
+        <li>Baseline: opt-in, markup and revenue by corridor<small>One trusted dataset from authorisation to settlement</small></li>
+        <li>Markup &amp; commission calculator for every deal review<small>Live today, shareable scenarios</small></li>
+        <li>Daily DCC reconciliation with automated gap alerts<small>Extend the reconciliation agent to provider files</small></li></ul></div>
+      <div class="lane next reveal d2"><div class="h"><b>Next</b><span>3–9 months</span></div><ul>
+        <li>Corridor-level markup with trust guardrail<small>A/B test markup bands in pilot stores</small></li>
+        <li>Receipt &amp; screen redesign with bank-fee comparison<small>Measure opt-in and complaint impact</small></li>
+        <li>Self-serve DCC insights dashboard<small>For finance, partnerships and store ops</small></li></ul></div>
+      <div class="lane later reveal d3"><div class="h"><b>Later</b><span>9–18 months</span></div><ul>
+        <li>Propensity-based offer decisioning<small>Offer DCC where it's welcome</small></li>
+        <li>E-commerce and app checkout DCC<small>Same engine, every channel</small></li>
+        <li>Provider benchmarking &amp; renegotiation insights<small>Data-led commercial conversations</small></li></ul></div>
+    </div>
+    <div class="metrics">
+      <div class="mt reveal d1"><div class="t">Adoption</div><div class="h">DCC opt-in rate</div><p>Accepted ÷ offered, by corridor and store</p></div>
+      <div class="mt reveal d2"><div class="t">Value</div><div class="h">Net revenue per offer</div><p>Our share of markup after costs, per eligible transaction</p></div>
+      <div class="mt reveal d3"><div class="t">Trust</div><div class="h">Disputes &amp; complaints</div><p>DCC chargebacks and complaints per 10k transactions</p></div>
+      <div class="mt reveal d4"><div class="t">Accuracy</div><div class="h">Auto-reconciled %</div><p>DCC settlement matched without manual work</p></div>
+    </div>
+    <div class="ns reveal">
+      <div><div class="t">NORTH STAR</div></div>
+      <div class="q">Net DCC revenue from shoppers who would choose it again.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 CLOSE -->
+<section id="close" data-title="Close">
+  <div class="inner">
+    <div class="eyebrow reveal" style="justify-content:center">The principle</div>
+    <h1 class="reveal d1">The best DCC offer is<br>the one nobody <em>regrets.</em></h1>
+    <p class="lede reveal d2">Price it per corridor, show the comparison, reconcile every cent and let the data set the markup. That's how a conversion rate becomes a product.</p>
+    <div class="guard reveal d3" style="text-align:left">
+      <div class="gd"><span class="ok">✓</span><div><b>Free, informed choice</b>Both currencies offered; nothing pre-selected.</div></div>
+      <div class="gd"><span class="ok">✓</span><div><b>Markup disclosed</b>Shown as % over the reference rate (ECB-based in the EU and UK).</div></div>
+      <div class="gd"><span class="ok">✓</span><div><b>Receipt evidence</b>Rate, markup and the shopper's choice recorded.</div></div>
+      <div class="gd"><span class="ok">✓</span><div><b>Trust guardrail</b>Markup reviewed whenever it exceeds typical bank fees.</div></div>
+    </div>
+    <div class="hero-cta reveal d4" style="justify-content:center;margin-top:30px">
+      <a class="pill gold" href="../">Open the DCC calculator →</a>
+      <a class="pill" href="#hero">Back to start</a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">Built by Sheetal Pandey · Product, Global Payments. Rates are indicative reference rates (open.er-api.com / Frankfurter-ECB), not wholesale DCC rates. All corridor and revenue figures are illustrative. Not financial advice.</footer>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ---------- currencies & rates ---------- */
+const CCY = {
+  USD:{n:'US dollar',f:'🇺🇸'}, EUR:{n:'Euro',f:'🇪🇺'}, GBP:{n:'British pound',f:'🇬🇧'}, JPY:{n:'Japanese yen',f:'🇯🇵'},
+  CAD:{n:'Canadian dollar',f:'🇨🇦'}, AUD:{n:'Australian dollar',f:'🇦🇺'}, INR:{n:'Indian rupee',f:'🇮🇳'}, MXN:{n:'Mexican peso',f:'🇲🇽'},
+  CHF:{n:'Swiss franc',f:'🇨🇭'}, SGD:{n:'Singapore dollar',f:'🇸🇬'}, AED:{n:'UAE dirham',f:'🇦🇪'}, CNY:{n:'Chinese yuan',f:'🇨🇳'}
+};
+// fallback: units per 1 USD (approximate, used only if live fetch fails)
+let USDTO = {USD:1,EUR:.92,GBP:.78,JPY:150,CAD:1.38,AUD:1.52,INR:87,MXN:18.5,CHF:.86,SGD:1.32,AED:3.6725,CNY:7.2};
+let rateInfo = 'Reference rates: offline fallback (approximate)';
+const cross = (from,to) => USDTO[to] / USDTO[from]; // 1 from = x to
+
+async function getJSON(url, ms=6000){
+  const c = new AbortController(); const t = setTimeout(()=>c.abort(), ms);
+  try{ const r = await fetch(url,{signal:c.signal,cache:'no-store'}); if(!r.ok) throw new Error(r.status); return await r.json(); }
+  finally{ clearTimeout(t); }
+}
+async function loadRates(){
+  try{
+    const j = await getJSON('https://open.er-api.com/v6/latest/USD');
+    if(j && j.rates){ const nr={}; for(const k in CCY){ if(j.rates[k]) nr[k]=j.rates[k]; } if(Object.keys(nr).length>=10){ USDTO={...USDTO,...nr}; rateInfo='Live market reference rates · open.er-api.com · '+(j.time_last_update_utc||'').replace(' +0000','')+' UTC'; return true; } }
+  }catch(e){}
+  try{
+    const j = await getJSON('https://api.frankfurter.app/latest?from=USD');
+    if(j && j.rates){ for(const k in CCY){ if(j.rates[k]) USDTO[k]=j.rates[k]; } rateInfo='Live ECB reference rates · Frankfurter · '+j.date; return true; }
+  }catch(e){}
+  return false;
+}
+
+/* ---------- formatting ---------- */
+const nf = {};
+function money(v,c,dp){ const d = dp ?? (['JPY'].includes(c)?0:2); const k=c+d;
+  if(!nf[k]) nf[k]=new Intl.NumberFormat('en-US',{style:'currency',currency:c,minimumFractionDigits:d,maximumFractionDigits:d});
+  return nf[k].format(v); }
+function compact(v,c){ return new Intl.NumberFormat('en-US',{style:'currency',currency:c,notation:'compact',maximumFractionDigits:1}).format(v); }
+const pct = (v,d=2) => (isFinite(v)?v:0).toFixed(d)+'%';
+function rateFmt(r){ return r>=100? r.toFixed(2) : r>=1? r.toFixed(4) : r.toPrecision(4); }
+
+/* ---------- state ---------- */
+const S = {ccy:'USD', mcy:'MXN', amt:2400, mk:3.5, fee:3.0, shM:40, shG:35, acc0:35, el:4, vol:40}; // vol index -> volume
+const PRESETS = [
+  {k:'US → MX', ccy:'USD', mcy:'MXN', amt:2400, mk:3.5, fee:3.0},
+  {k:'CA → US', ccy:'CAD', mcy:'USD', amt:180, mk:3.0, fee:2.5},
+  {k:'UK → EU', ccy:'GBP', mcy:'EUR', amt:140, mk:3.5, fee:2.99},
+  {k:'IN → AE', ccy:'INR', mcy:'AED', amt:650, mk:4.0, fee:3.5},
+  {k:'JP → US', ccy:'JPY', mcy:'USD', amt:120, mk:3.0, fee:1.63},
+  {k:'AU → GB', ccy:'AUD', mcy:'GBP', amt:95, mk:4.0, fee:3.0}
+];
+const CORR = [
+  {ccy:'USD',mcy:'MXN',nm:'US travellers in Mexico',ds:'Highest-volume corridor; many US cards still charge ~3% abroad.',acc:42,tk:2400,fee:3.0,mk:3.5,tag:'HOT'},
+  {ccy:'CAD',mcy:'USD',nm:'Canadians shopping in the US',ds:'Frequent cross-border trips; fee-free cards are rare in Canada.',acc:38,tk:180,fee:2.5,mk:3.0,tag:'HOT'},
+  {ccy:'GBP',mcy:'EUR',nm:'UK cardholders in the euro area',ds:'Many UK challenger cards charge 0% FX: high trust risk.',acc:18,tk:140,fee:2.99,mk:3.5,tag:'WATCH'},
+  {ccy:'INR',mcy:'AED',nm:'Indian travellers in the UAE',ds:'Indian cards add markup plus GST on forex; DCC often looks attractive.',acc:46,tk:650,fee:3.5,mk:4.0,tag:'HOT'},
+  {ccy:'JPY',mcy:'USD',nm:'Japanese visitors in the US',ds:'Strong preference for familiar yen amounts on statements.',acc:33,tk:120,fee:1.63,mk:3.0,tag:'TEST'},
+  {ccy:'AUD',mcy:'GBP',nm:'Australians in the UK',ds:'Long trips, large baskets; growing share of fee-free travel cards.',acc:24,tk:95,fee:3.0,mk:4.0,tag:'WATCH'}
+];
+const VOL_STEPS = v => { // 0..100 -> store-currency volume, log scale from 50k USD-equivalent to 500M USD-equivalent
+  const usd = 5e4 * Math.pow(1e4, v/100); const raw = usd * USDTO[S.mcy];
+  const mag = Math.pow(10, Math.floor(Math.log10(raw))-1); return Math.round(raw/mag)*mag; };
+
+/* ---------- core model ---------- */
+function model(mk=S.mk){
+  const ref = cross(S.ccy, S.mcy);           // 1 home = ref store
+  const homeAtRef = S.amt / ref;
+  const markupHome = homeAtRef * mk/100;
+  const dccHome = homeAtRef + markupHome;
+  const localHome = homeAtRef * (1 + S.fee/100);
+  const dccRate = S.amt / dccHome;           // store per 1 home, as shown on terminal
+  const shP = Math.max(0, 100 - S.shM - S.shG);
+  return {ref, homeAtRef, markupHome, dccHome, localHome, dccRate, shP, markupStore: S.amt*mk/100};
+}
+function acceptance(mk){ return Math.max(0, Math.min(95, S.acc0 - S.el*(mk-3))); }
+
+/* ---------- populate selects ---------- */
+function fillSelect(sel){ sel.innerHTML = Object.keys(CCY).map(k=>`<option value="${k}">${CCY[k].f} ${k} · ${CCY[k].n}</option>`).join(''); }
+fillSelect($('ccy')); fillSelect($('mcy'));
+$('presetChips').innerHTML = PRESETS.map((p,i)=>`<button type="button" class="chipb" data-i="${i}">${p.k}</button>`).join('');
+
+function setRangeFill(el){ const p=(el.value-el.min)/(el.max-el.min)*100; el.style.setProperty('--p',p+'%'); }
+function syncInputs(){
+  $('ccy').value=S.ccy; $('mcy').value=S.mcy;
+  const amtEl=$('amt'); const scale = USDTO[S.mcy];
+  // amount range scaled to store currency: ~5 to ~1100 USD-equiv
+  const min = niceRound(5*scale), max = niceRound(1100*scale);
+  amtEl.min=min; amtEl.max=max; amtEl.step = niceRound((max-min)/400) || 1;
+  if(S.amt<min) S.amt=min; if(S.amt>max) S.amt=max; amtEl.value=S.amt;
+  $('mk').value=S.mk; $('fee').value=S.fee; $('shM').value=S.shM; $('shG').value=S.shG;
+  $('acc0').value=S.acc0; $('el').value=S.el; $('vol').value=S.vol;
+  document.querySelectorAll('input[type=range]').forEach(setRangeFill);
+  document.querySelectorAll('#presetChips .chipb').forEach(b=>{const p=PRESETS[b.dataset.i]; b.classList.toggle('on', p.ccy===S.ccy&&p.mcy===S.mcy);});
+}
+function niceRound(x){ if(x<=0) return 0; const m=Math.pow(10,Math.floor(Math.log10(x))); return Math.max(1,Math.round(x/m)*m); }
+
+/* ---------- render: checkout ---------- */
+let choice = 'home';
+function renderCheckout(){
+  const r = model();
+  $('amtV').textContent = money(S.amt,S.mcy);
+  $('mkV').textContent = pct(S.mk); $('feeV').textContent = pct(S.fee);
+  $('tAmt').textContent = money(S.amt,S.mcy);
+  $('oHomeA').textContent = money(r.dccHome,S.ccy);
+  $('oHomeB').innerHTML = `Rate 1 ${S.ccy} = ${rateFmt(r.dccRate)} ${S.mcy}<br>Includes ${pct(S.mk)} markup over the reference rate`;
+  $('oLocA').textContent = money(S.amt,S.mcy);
+  $('tFine').textContent = `Reference ${rateFmt(r.ref)} ${S.mcy} per ${S.ccy}. Make sure you understand the conversion before you choose. The choice is yours.`;
+  $('heroCcy').textContent = S.ccy; $('heroPair').textContent = `${S.ccy} → ${S.mcy}`;
+  $('vHome').textContent = money(r.dccHome,S.ccy);
+  $('vHomeS').textContent = `Fixed now · includes ${money(r.markupHome,S.ccy)} markup`;
+  $('vLocal').textContent = money(r.localHome,S.ccy);
+  $('vLocalS').textContent = `≈ reference + ${pct(S.fee)} bank fee · known later on statement`;
+  $('optHome').classList.toggle('sel', choice==='home'); $('optLocal').classList.toggle('sel', choice==='local');
+  $('vsHome').classList.toggle('pick', choice==='home'); $('vsLocal').classList.toggle('pick', choice==='local');
+  const diff = r.dccHome - r.localHome; const v=$('verdict');
+  if(Math.abs(S.mk-S.fee)<0.05){ v.className='verdict eq'; v.innerHTML = `<b>About even.</b> DCC costs the same as the bank route, and the shopper gets certainty for free.`; }
+  else if(diff<0){ v.className='verdict good'; v.innerHTML = `<b>DCC saves the shopper ${money(-diff,S.ccy)}</b> (${pct(S.fee-S.mk)} of the purchase) versus their bank, and they know the exact amount now. A genuinely good offer.`; }
+  else { v.className='verdict bad'; v.innerHTML = `<b>DCC costs the shopper ${money(diff,S.ccy)} more</b> (${pct(S.mk-S.fee)} of the purchase) than paying in ${S.mcy}. Certainty has a price here, and some shoppers will notice it on their statement.`; }
+  renderFlow(r);
+  const t=new Date(); $('tClock').textContent = t.toTimeString().slice(0,5);
+}
+
+/* ---------- render: flow ---------- */
+function renderFlow(r){
+  const svg=$('flowSvg'); const W=480;
+  const shP = r.shP;
+  const parts = [
+    {k:'Merchant',v:S.shM,c:'var(--gold)'},
+    {k:'Global Payments',v:S.shG,c:'var(--teal)'},
+    {k:'DCC provider',v:shP,c:'var(--violet)'}
+  ];
+  const isHome = choice==='home';
+  const mkShare = Math.max(S.mk/(100+S.mk), 0) ; // fraction of paid amount
+  // top bar: what shopper pays, goods value + markup (markup visually exaggerated min 14%)
+  const mkW = isHome ? Math.max(90, W*mkShare*4) : 0;
+  const goodsW = W - mkW;
+  let s = `<defs>${parts.map((p,i)=>`<linearGradient id="g${i}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${p.c}" stop-opacity=".55"/><stop offset="1" stop-color="${p.c}" stop-opacity=".15"/></linearGradient>`).join('')}</defs>`;
+  s += `<text x="0" y="12" fill="#9aa3b5" font-size="11" font-family="JetBrains Mono">SHOPPER PAYS ${isHome? money(r.dccHome,S.ccy): money(r.localHome,S.ccy)+' (via bank)'}</text>`;
+  s += `<rect x="0" y="20" width="${goodsW-4}" height="34" rx="8" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.18)"/>`;
+  s += `<text x="12" y="42" fill="#eef1f7" font-size="12.5" font-family="Inter">Store settles ${money(S.amt,S.mcy)}</text>`;
+  if(isHome){
+    s += `<rect x="${goodsW}" y="20" width="${mkW}" height="34" rx="8" fill="rgba(245,196,107,.18)" stroke="var(--gold)"/>`;
+    s += `<text x="${goodsW+mkW/2}" y="42" text-anchor="middle" fill="#f5c46b" font-size="12" font-family="JetBrains Mono">markup ${pct(S.mk,1)}</text>`;
+    // fan out to three bars
+    let x=0; const by=146, bh=40, gap=8; const tot=W-gap*2;
+    parts.forEach((p,i)=>{
+      const w = Math.max(tot*p.v/100, p.v>0?2:0);
+      const mx0 = goodsW + mkW*(parts.slice(0,i).reduce((a,b)=>a+b.v,0)/100), mx1 = mx0 + mkW*p.v/100;
+      if(w>0){
+        s += `<path d="M${mx0},54 C${mx0},100 ${x},95 ${x},${by} L${x+w},${by} C${x+w},95 ${mx1},100 ${mx1},54 Z" fill="url(#g${i})"/>`;
+        s += `<path class="dash" d="M${(mx0+mx1)/2},56 C${(mx0+mx1)/2},100 ${x+w/2},95 ${x+w/2},${by-2}" stroke="${p.c}" stroke-width="1.5" fill="none" opacity=".9"/>`;
+        s += `<rect x="${x}" y="${by}" width="${w}" height="${bh}" rx="8" fill="${p.c}" opacity=".9"/>`;
+        if(w>34) s += `<text x="${x+w/2}" y="${by+25}" text-anchor="middle" fill="#0b0e15" font-size="12.5" font-weight="700" font-family="Inter">${p.v}%</text>`;
+      }
+      x += w + gap;
+    });
+  } else {
+    s += `<path class="dash" d="M${W*0.75},56 C${W*0.75},100 ${W*0.5},100 ${W*0.5},${138}" stroke="var(--rose)" stroke-width="1.5" fill="none"/>`;
+    s += `<rect x="${W*0.25}" y="140" width="${W*0.5}" height="40" rx="8" fill="rgba(255,122,138,.2)" stroke="var(--rose)"/>`;
+    s += `<text x="${W*0.5}" y="165" text-anchor="middle" fill="#ffd0d6" font-size="12.5" font-family="Inter">Issuer keeps the ${pct(S.fee,2)} FX fee · no DCC margin</text>`;
+  }
+  svg.innerHTML = s;
+  $('flowNote').textContent = isHome ? 'markup bar enlarged for readability' : 'shopper chose store currency';
+  const leg = parts.map(p=>{
+    const g = isHome ? r.markupStore*p.v/100 : 0;
+    return `<div class="fl"><div class="k"><i style="background:${p.c}"></i>${p.k}</div><div class="v">${money(g,S.mcy)}</div><div class="s">${p.v}% of markup · ${pct(isHome? S.mk*p.v/100:0,3)} of sale</div></div>`;
+  }).join('');
+  $('flowLegend').innerHTML = leg;
+  $('shMV').textContent = S.shM+'%'; $('shGV').textContent = S.shG+'% · provider '+shP+'%';
+}
+
+/* ---------- render: sweet spot ---------- */
+function sweetData(){
+  const vol = VOL_STEPS(S.vol); const pts=[]; const ourShare=(S.shM+S.shG)/100;
+  for(let m=0;m<=10.0001;m+=0.1){ const a=acceptance(m); pts.push({m, a, rev: vol*a/100*m/100*ourShare}); }
+  return {vol, pts};
+}
+function renderSweet(){
+  const {vol,pts} = sweetData(); const svg=$('sweetSvg');
+  const W=760,H=340,L=92,R=20,T=24,B=46; const iw=W-L-R, ih=H-T-B;
+  const maxRev = Math.max(...pts.map(p=>p.rev))*1.15 || 1;
+  const X = m => L + m/10*iw, Y = v => T + ih - v/maxRev*ih, YA = a => T + ih - a/100*ih;
+  const best = pts.reduce((a,b)=>b.rev>a.rev?b:a);
+  const trustPts = pts.filter(p=>p.m<=S.fee+1e-9); const trust = trustPts.reduce((a,b)=>b.rev>a.rev?b:a, trustPts[0]||pts[0]);
+  const cur = {m:S.mk, a:acceptance(S.mk)}; cur.rev = vol*cur.a/100*S.mk/100*(S.shM+S.shG)/100;
+  let s='';
+  // regret zone
+  s+=`<rect x="${X(S.fee)}" y="${T}" width="${X(10)-X(S.fee)}" height="${ih}" fill="rgba(255,122,138,.07)"/>`;
+  s+=`<text x="${X(10)-8}" y="${T+ih-10}" text-anchor="end" style="fill:#ff9aa6">shopper pays more than bank route</text>`;
+  s+=`<line x1="${X(S.fee)}" x2="${X(S.fee)}" y1="${T}" y2="${T+ih}" stroke="var(--rose)" stroke-dasharray="4 5"/>`;
+  s+=`<text x="${X(S.fee)-6}" y="${T+ih-8}" text-anchor="end" style="fill:#ff9aa6">bank fee ${pct(S.fee,2)}</text>`;
+  // grid
+  for(let i=0;i<=4;i++){ const v=maxRev*i/4; s+=`<line x1="${L}" x2="${L+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.06)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${compact(v,S.mcy)}</text>`; }
+  for(let m=0;m<=10;m+=1){ s+=`<text x="${X(m)}" y="${T+ih+18}" text-anchor="middle">${m}%</text>`; }
+  s+=`<text x="${L+iw/2}" y="${H-6}" text-anchor="middle">DCC markup over reference</text>`;
+  s+=`<text x="14" y="${T+ih/2}" transform="rotate(-90 14 ${T+ih/2})" text-anchor="middle">our net / month</text>`;
+  // acceptance line
+  s+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p.m)+','+YA(p.a)).join(' ')}" fill="none" stroke="rgba(106,168,255,.55)" stroke-width="1.5" stroke-dasharray="3 4"/>`;
+  s+=`<text x="${X(0.2)}" y="${YA(pts[2].a)-8}" style="fill:#8fbaff">opt-in %</text>`;
+  // revenue area + line
+  const line = pts.map((p,i)=>(i?'L':'M')+X(p.m).toFixed(1)+','+Y(p.rev).toFixed(1)).join(' ');
+  s+=`<defs><linearGradient id="ra" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f5c46b" stop-opacity=".35"/><stop offset="1" stop-color="#f5c46b" stop-opacity="0"/></linearGradient></defs>`;
+  s+=`<path d="${line} L${X(10)},${T+ih} L${X(0)},${T+ih} Z" fill="url(#ra)"/>`;
+  s+=`<path d="${line}" fill="none" stroke="var(--gold)" stroke-width="2.5"/>`;
+  // markers
+  const mark=(p,c,lbl,dy)=>`<circle cx="${X(p.m)}" cy="${Y(p.rev)}" r="7" fill="${c}" stroke="#07090f" stroke-width="2"/><text x="${X(p.m)}" y="${Y(p.rev)+dy}" text-anchor="middle" style="fill:${c};font-weight:600">${lbl}</text>`;
+  s+=`<circle cx="${X(trust.m)}" cy="${Y(trust.rev)}" r="7" fill="#4fd1c5" stroke="#07090f" stroke-width="2"/><text x="${X(trust.m)-12}" y="${Y(trust.rev)-10}" text-anchor="end" style="fill:#4fd1c5;font-weight:600">trust optimum</text>`;
+  if(Math.abs(best.m-trust.m)>0.05) s+=mark(best,'#f5c46b','revenue max',-16);
+  s+=`<circle cx="${X(cur.m)}" cy="${Y(cur.rev)}" r="5" fill="#fff"/><text x="${X(cur.m)+10}" y="${Y(cur.rev)+20}" style="fill:#fff">you · ${pct(S.mk,2)}</text>`;
+  s+=`<rect id="hit" x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent"/>`;
+  s+=`<line id="hov" x1="0" x2="0" y1="${T}" y2="${T+ih}" stroke="rgba(255,255,255,.3)" opacity="0"/>`;
+  svg.innerHTML=s;
+  $('acc0V').textContent=S.acc0+'%'; $('elV').textContent=S.el+' pts';
+  $('kNow').textContent=pct(S.mk); $('kNowS').textContent=`${pct(cur.a,0)} opt-in · ${compact(cur.rev,S.mcy)}/month to us`;
+  $('kMax').textContent=pct(best.m,1); $('kMaxS').textContent=`${pct(best.a,0)} opt-in · ${compact(best.rev,S.mcy)}/month${best.m>S.fee?' · above bank fee':''}`;
+  $('kTrust').textContent=pct(trust.m,1); $('kTrustS').textContent=`${pct(trust.a,0)} opt-in · ${compact(trust.rev,S.mcy)}/month · ${best.rev>0?pct(trust.rev/best.rev*100,0):'—'} of max`;
+  // hover
+  const hit=svg.querySelector('#hit'), hov=svg.querySelector('#hov'), tip=$('sweetTip');
+  hit.addEventListener('mousemove',e=>{
+    const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const m=Math.max(0,Math.min(10,(p.x-L)/iw*10)); const d=pts[Math.round(m*10)];
+    hov.setAttribute('x1',X(d.m)); hov.setAttribute('x2',X(d.m)); hov.setAttribute('opacity',1);
+    const box=$('sweetBox').getBoundingClientRect();
+    tip.style.left=(e.clientX-box.left+14)+'px'; tip.style.top=(e.clientY-box.top-10)+'px'; tip.style.opacity=1;
+    tip.innerHTML=`markup ${pct(d.m,1)}<br>opt-in ${pct(d.a,0)}<br>net ${money(d.rev,S.mcy,0)}/mo`;
+  });
+  hit.addEventListener('mouseleave',()=>{hov.setAttribute('opacity',0);tip.style.opacity=0;});
+  hit.addEventListener('click',e=>{const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse()); S.mk=Math.round(Math.max(0,Math.min(10,(p.x-L)/iw*10))*20)/20; syncInputs(); renderAll();});
+}
+
+/* ---------- corridors ---------- */
+function renderCorr(){
+  $('corrGrid').innerHTML = CORR.map((c,i)=>{
+    const ref = cross(c.ccy,c.mcy);
+    return `<button type="button" class="co reveal d${(i%3)+1}" data-i="${i}">
+      <div class="top"><span class="flags">${CCY[c.ccy].f}→${CCY[c.mcy].f}</span><span class="tag ${c.tag==='HOT'?'hot':''}">${c.tag}</span></div>
+      <div class="nm">${c.nm}</div><div class="ds">${c.ds}</div>
+      <div class="bar"><i data-w="${c.acc/50*100}"></i></div>
+      <div class="meta"><span>opt-in ~${c.acc}%</span><span>bank fee ${c.fee}%</span><span>1 ${c.ccy} = ${rateFmt(ref)} ${c.mcy}</span></div>
+    </button>`; }).join('');
+  $('corrGrid').querySelectorAll('.co').forEach(b=>b.addEventListener('click',()=>{
+    const c=CORR[b.dataset.i]; Object.assign(S,{ccy:c.ccy,mcy:c.mcy,amt:c.tk,mk:c.mk,fee:c.fee,acc0:c.acc}); choice='home';
+    syncInputs(); renderAll(); document.getElementById('moment').scrollIntoView({behavior:'smooth'}); }));
+  observe();
+}
+
+/* ---------- sizing ---------- */
+let szPrev = 0;
+function renderSizing(){
+  const vol = VOL_STEPS(S.vol); const a=acceptance(S.mk);
+  const dccYear = vol*12*a/100; const total = dccYear*S.mk/100;
+  $('volV').textContent = money(vol,S.mcy,0); $('szAcc').textContent=pct(a,0); $('szDcc').textContent=compact(dccYear,S.mcy); $('szMk').textContent=pct(S.mk);
+  animateNum($('szTotal'), szPrev, total, v=>compact(v,S.mcy)); szPrev = total;
+  const shP=Math.max(0,100-S.shM-S.shG);
+  $('szSplit').innerHTML = [['Merchant',S.shM,'var(--gold)'],['Global Payments',S.shG,'var(--teal)'],['DCC provider',shP,'var(--violet)']].map(([k,v,c])=>
+    `<div class="fl"><div class="k"><i style="background:${c}"></i>${k}</div><div class="v">${compact(total*v/100,S.mcy)}</div><div class="s">${v}% share · per year</div></div>`).join('');
+}
+function animateNum(el,from,to,fmt){ const t0=performance.now(), d=700; cancelAnimationFrame(el._raf);
+  const step=t=>{const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); el.textContent=fmt(from+(to-from)*e); if(k<1) el._raf=requestAnimationFrame(step);}; el._raf=requestAnimationFrame(step); }
+
+/* ---------- ticker ---------- */
+function renderTicker(){
+  const pairs=[['USD','MXN'],['USD','INR'],['EUR','USD'],['GBP','USD'],['USD','JPY'],['USD','CAD'],['AUD','USD'],['EUR','GBP'],['USD','AED'],['GBP','INR'],['USD','SGD'],['EUR','INR'],['USD','CHF'],['USD','CNY']];
+  const html = pairs.map(([a,b])=>`<span>${CCY[a].f} <b>${a}/${b}</b> <i>${rateFmt(cross(a,b))}</i></span>`).join('');
+  $('ticker').innerHTML = html+html; $('rateSrc').textContent = rateInfo;
+}
+
+function renderAll(){ renderCheckout(); renderSweet(); renderSizing(); }
+
+/* ---------- events ---------- */
+const num = id => parseFloat($(id).value);
+['amt','mk','fee','shM','shG','acc0','el','vol'].forEach(id=>$(id).addEventListener('input',e=>{
+  S[id]=num(id);
+  if(id==='shM' && S.shM+S.shG>100) { S.shG=100-S.shM; $('shG').value=S.shG; }
+  if(id==='shG' && S.shM+S.shG>100) { S.shM=100-S.shG; $('shM').value=S.shM; }
+  document.querySelectorAll('input[type=range]').forEach(setRangeFill); renderAll(); }));
+$('ccy').addEventListener('change',e=>{ S.ccy=e.target.value; syncInputs(); renderAll(); });
+$('mcy').addEventListener('change',e=>{ const old=S.mcy; S.mcy=e.target.value; S.amt = S.amt*USDTO[S.mcy]/USDTO[old]; S.amt=niceRound(S.amt); syncInputs(); renderAll(); });
+$('presetChips').addEventListener('click',e=>{ const b=e.target.closest('.chipb'); if(!b) return; const p=PRESETS[b.dataset.i]; Object.assign(S,{ccy:p.ccy,mcy:p.mcy,amt:p.amt,mk:p.mk,fee:p.fee}); choice='home'; syncInputs(); renderAll(); });
+$('optHome').addEventListener('click',()=>{choice='home'; renderCheckout();});
+$('optLocal').addEventListener('click',()=>{choice='local'; renderCheckout();});
+
+/* ---------- reveal on scroll & nav ---------- */
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); e.target.querySelectorAll?.('.bar i').forEach(i=>i.style.width=i.dataset.w+'%'); } }),{threshold:.12});
+function observe(){ document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el)); document.querySelectorAll('.co').forEach(el=>io.observe(el)); }
+const sections=[...document.querySelectorAll('section')];
+$('ctot').textContent=String(sections.length).padStart(2,'0');
+$('dots').innerHTML = sections.map(s=>`<a href="#${s.id}" aria-label="${s.dataset.title}"><span>${s.dataset.title}</span></a>`).join('');
+const dotEls=[...$('dots').children];
+let cur=0;
+function onScroll(){
+  const y=window.scrollY+window.innerHeight*.45; let i=0;
+  sections.forEach((s,k)=>{ if(s.offsetTop<=y) i=k; }); cur=i;
+  dotEls.forEach((d,k)=>d.classList.toggle('on',k===i)); $('cnum').textContent=String(i+1).padStart(2,'0');
+  const h=document.documentElement.scrollHeight-window.innerHeight; $('progress').style.width=(h>0?window.scrollY/h*100:0)+'%';
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+function go(i){ i=Math.max(0,Math.min(sections.length-1,i)); sections[i].scrollIntoView({behavior:'smooth'}); }
+document.addEventListener('keydown',e=>{
+  if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName) && !['Escape'].includes(e.key)) return;
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); go(cur+1); }
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); go(cur-1); }
+  else if(e.key==='Home'){ go(0); } else if(e.key==='End'){ go(sections.length-1); }
+  else if(e.key==='p'||e.key==='P'){ togglePresent(); }
+});
+function togglePresent(){
+  const on=!document.body.classList.contains('present');
+  document.body.classList.toggle('present',on);
+  document.documentElement.style.scrollSnapType = on?'y proximity':'';
+  try{ if(on && !document.fullscreenElement) document.documentElement.requestFullscreen?.(); else if(!on && document.fullscreenElement) document.exitFullscreen?.(); }catch(e){}
+  $('presentBtn').textContent = on ? '■ Exit' : '▶ Present';
+}
+$('presentBtn').addEventListener('click',togglePresent);
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && document.body.classList.contains('present')){ document.body.classList.remove('present'); document.documentElement.style.scrollSnapType=''; $('presentBtn').textContent='▶ Present'; }});
+
+/* ---------- starfield + currency orbit ---------- */
+const cv=$('stars'), cx=cv.getContext('2d'); let stars=[], W=0,H=0; const SYM=['$','€','£','¥','₹','₣','₱'];
+function resize(){ const d=Math.min(2,window.devicePixelRatio||1); W=cv.width=innerWidth*d; H=cv.height=innerHeight*d; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px';
+  stars=Array.from({length:Math.round(innerWidth*innerHeight/9000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3*d+.2,v:Math.random()*.15+.03,s:Math.random()<.06?SYM[Math.floor(Math.random()*SYM.length)]:null,a:Math.random()*.6+.2})); }
+function draw(){ cx.clearRect(0,0,W,H); const d=Math.min(2,window.devicePixelRatio||1);
+  for(const s of stars){ s.y-=s.v*d; if(s.y<-20){s.y=H+20;s.x=Math.random()*W;}
+    if(s.s){ cx.fillStyle=`rgba(245,196,107,${s.a*.35})`; cx.font=`${12*d}px Instrument Serif, serif`; cx.fillText(s.s,s.x,s.y); }
+    else{ cx.fillStyle=`rgba(220,228,255,${s.a})`; cx.beginPath(); cx.arc(s.x,s.y,s.r,0,6.283); cx.fill(); } }
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(draw); }
+addEventListener('resize',resize); resize(); draw();
+
+/* ---------- boot ---------- */
+syncInputs(); renderCorr(); renderTicker(); renderAll(); observe(); onScroll();
+loadRates().then(ok=>{ renderTicker(); renderCorr(); syncInputs(); renderAll(); });
+setTimeout(()=>document.querySelectorAll('#hero .reveal').forEach(e=>e.classList.add('in')),60);
+})();
+</script>
+</body>
+</html>
